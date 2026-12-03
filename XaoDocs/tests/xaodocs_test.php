@@ -71,9 +71,13 @@ foreach ($themeMarkers as $themeId => $markers) {
     }
 }
 
-// 5. Verify inline spacing preservation around <strong>/<em>/<code> on index
+// 5. Verify inline spacing and mixed-content ordering on index
 $indexHtml = $app->handle('GET', '/')->getBody();
 assertTrue(str_contains($indexHtml, 'pronounced <em>"Zow"</em>) is <strong>XML Application Objects</strong>'), 'index preserves spaces around em/strong');
+assertTrue(
+    preg_match('/Built on <a href="https:\/\/github\.com\/ndx-au\/Xao">Xao<\/a> \([^)]+\) \+ PHC ·\s+<a href="https:\/\/xao\.ndx\.au">xao\.ndx\.au<\/a> ·\s+Active XSLT theme: <strong>Atlas<\/strong>/', $indexHtml) === 1,
+    'atlas footer preserves mixed-content element ordering and whitespace'
+);
 
 // 6. Verify /xml/index exposes raw XML conglomeration
 $xmlRes = $app->handle('GET', '/xml/index');
