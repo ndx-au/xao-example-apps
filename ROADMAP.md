@@ -47,6 +47,11 @@ The proposed home page opens with “From Markdown to a page you can inspect.”
 
 **Milestone exit:** Verify two topics produce drafts addressed to their configured mailboxes. Confirm punctuation, Unicode and line breaks survive encoding, unknown topics produce no draft, and submitted fields cannot add recipients or mail headers. Exercise the form without JavaScript in both PHC modes.
 
+**Workslices**
+
+- [P03-S01](https://github.com/ndx-au/xao-example-apps/issues/4) — Route an enquiry to the right mailbox. Depends on Phase entry as specified below.
+- [P03-S02](https://github.com/ndx-au/xao-example-apps/issues/5) — Independent phase review. Depends on P03-S01.
+
 ## M2 — Content Callbacks in a trail guide
 
 ### P04 — Build a packing list from trail notes
