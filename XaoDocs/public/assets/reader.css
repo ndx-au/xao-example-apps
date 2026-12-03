@@ -146,6 +146,8 @@ blockquote {
   background: var(--surface);
 }
 
+.reader-main article { overflow-wrap: anywhere; }
+
 .page-neighbors {
   display: grid;
   grid-template-columns: 1fr 1fr;

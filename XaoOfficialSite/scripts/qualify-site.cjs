@@ -57,6 +57,8 @@ async function qualify(browser, width) {
         await page.goto(site + '/?theme=' + theme);
         await inspectPage(page, siteCanonical, /Xao.*XML Application Objects/);
         assert.equal((await page.locator('.views [aria-current]').textContent()).trim().toLowerCase(), theme);
+        await page.goto(docs + '/doc/index?theme=' + theme);
+        await inspectPage(page, docsCanonical, /XaoDocs.*Documentation/);
         await page.goto(docs + '/doc/getting-started?theme=' + theme);
         await inspectPage(page, docsCanonical + 'doc/getting-started', /Getting Started.*XaoDocs/);
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
