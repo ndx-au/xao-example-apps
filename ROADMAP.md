@@ -42,6 +42,11 @@ The proposed home page opens with “From Markdown to a page you can inspect.”
 
 **Milestone exit:** Run both the XaoOfficialSite and XaoDocs smoke suites in isolate and worker modes. Verify direct document links, XML inspection, all five themes, and cross-request isolation. Walk the first-visit journey on a narrow viewport using only the keyboard. Record the tested revision and evidence on the phase issues.
 
+**Workslices**
+
+- [P02-S01](https://github.com/ndx-au/xao-example-apps/issues/10) — Qualify the site for publication. Depends on P01-S02 (https://github.com/ndx-au/xao-example-apps/issues/9), currently pending independent verification.
+- [P02-S02](https://github.com/ndx-au/xao-example-apps/issues/11) — Independent phase review. Depends on P02-S01.
+
 ## M1 — Contact forms backed by SQLite
 
 ### P03 — Route an enquiry to the right mailbox
