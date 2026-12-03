@@ -1,0 +1,19 @@
+[server]
+listen = "127.0.0.1:8081"
+document_root = "public"
+front_controller = "index.php"
+mode = "isolate"
+workers = 2
+queue = 16
+
+[sandbox]
+allowed_roots = ["public", "src", "content", "themes", "../../Xao/src"]
+env_allowlist = ["XAO_DOCS_URL", "XAO_ROOT"]
+allow_network = false
+allow_file_databases = false
+
+[worker]
+bootstrap = "src/autoload.php"
+
+[ini]
+display_errors = "0"

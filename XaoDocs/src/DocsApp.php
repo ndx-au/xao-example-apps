@@ -203,11 +203,16 @@ final class DocsApp
     {
         $doc = new DomDoc('xao-docs');
 
+        $homepage = getenv('XAO_SITE_URL') ?: 'https://xao.ndx.au';
+        if (!preg_match('~^https?://[a-zA-Z0-9.-]+(:[0-9]+)?/?$~D', $homepage)) {
+            $homepage = 'https://xao.ndx.au';
+        }
+
         $doc->ndAppendToRoot('site', null, [
             'name' => 'XaoDocs',
             'product' => Runtime::NAME,
             'version' => Runtime::VERSION,
-            'homepage' => 'https://xao.ndx.au',
+            'homepage' => $homepage,
             'repo' => 'https://github.com/ndx-au/Xao',
             'examples-repo' => 'https://github.com/ndx-au/xao-example-apps',
         ]);
