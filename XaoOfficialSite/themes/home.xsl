@@ -1,7 +1,32 @@
 <xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:cm="http://commonmark.org/xml/1.0" exclude-result-prefixes="cm" expand-text="yes">
   <xsl:output method="html" html-version="5"/>
+
   <xsl:template match="/official">
+    <xsl:variable name="doc" select="page/cm:document"/>
+    <xsl:variable name="topLinks" select="$doc/cm:list[1]/cm:item/cm:paragraph/cm:link"/>
+    <xsl:variable name="startLink" select="$topLinks[@destination = '$start'][1]"/>
+    <xsl:variable name="docsLink" select="$topLinks[@destination = '$docs'][1]"/>
+    <xsl:variable name="sourceLink" select="$topLinks[starts-with(@destination, 'http')][1]"/>
+    <xsl:variable name="revealLink" select="$topLinks[@destination = '/xml/example'][1]"/>
+
+    <xsl:variable name="p200" select="$doc/cm:heading[@level='2'][1]"/>
+    <xsl:variable name="p200Subs" select="$doc/cm:heading[@level='3'][count(preceding-sibling::cm:heading[@level='2']) = 1]"/>
+
+    <xsl:variable name="p300" select="$doc/cm:heading[@level='2'][2]"/>
+    <xsl:variable name="p300List" select="$doc/cm:list[count(preceding-sibling::cm:heading[@level='2']) = 2][1]"/>
+    <xsl:variable name="readingViewLabel" select="normalize-space(string-join($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Reading view')]]/cm:paragraph/cm:text, ''))"/>
+    <xsl:variable name="inspectLinkLabel" select="normalize-space(string-join($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Inspect link')]]/cm:paragraph/cm:text, ''))"/>
+
+    <xsl:variable name="p400" select="$doc/cm:heading[@level='2'][3]"/>
+    <xsl:variable name="p400Subs" select="$doc/cm:heading[@level='3'][count(preceding-sibling::cm:heading[@level='2']) = 3]"/>
+    <xsl:variable name="p400Lede" select="$p400Subs[1]"/>
+    <xsl:variable name="p400Steps" select="$p400Subs[2]"/>
+    <xsl:variable name="p400Extras" select="$p400Subs[position() &gt;= 3]"/>
+
+    <xsl:variable name="footerHeading" select="$doc/cm:heading[@level='2'][4]"/>
+    <xsl:variable name="footerPara" select="$doc/cm:paragraph[count(preceding-sibling::cm:heading[@level='2']) = 4][1]"/>
+
     <html lang="en" data-theme="{reading/@current}">
       <head>
         <meta charset="utf-8"/>
@@ -23,11 +48,11 @@
                 <span class="sep" aria-hidden="true"> · </span>
                 <span class="runtime-badge">{page-meta/runtime_badge}</span>
               </div>
-              <nav class="nav-bar r-nav-bar" aria-label="{page-meta/nav_project_label}">
+              <nav class="nav-bar r-nav-bar" aria-label="{page-meta/brand}">
                 <div class="nav-links r-nav-links">
-                  <a class="nav-primary" href="{links/@start}">{page-meta/nav_start_label}</a>
-                  <a class="nav-primary" href="{links/@docs}">{page-meta/nav_docs_label}</a>
-                  <a class="nav-secondary" href="{links/@source}">{page-meta/nav_source_label}</a>
+                  <a class="nav-primary" href="{links/@start}">{$startLink}</a>
+                  <a class="nav-primary" href="{links/@docs}">{$docsLink}</a>
+                  <a class="nav-secondary" href="{$sourceLink/@destination}">{$sourceLink}</a>
                 </div>
                 <span class="nav-engine r-nav-engine">{page-meta/engine_badge}</span>
               </nav>
@@ -35,11 +60,11 @@
 
             <main id="main">
               <section class="hero-band" aria-labelledby="headline">
-                <h1 id="headline" class="r-hero-headline">{hero/headline}</h1>
-                <a class="reveal-ticket r-reveal-ticket" href="/xml/example">
+                <h1 id="headline" class="r-hero-headline">{$doc/cm:heading[@level='1'][1]}</h1>
+                <a class="reveal-ticket r-reveal-ticket" href="{$revealLink/@destination}">
                   <span class="reveal-copy">
-                    <span class="reveal-title">{page-meta/reveal_label}</span>
-                    <span class="reveal-path">{page-meta/reveal_path_label}</span>
+                    <span class="reveal-title">{$revealLink}</span>
+                    <span class="reveal-path">{$revealLink/@destination}</span>
                   </span>
                   <svg class="reveal-icon" viewBox="0 0 32 38" width="32" height="38" aria-hidden="true">
                     <path d="M2 2h18l10 10v24H2z" fill="none" stroke="currentColor" stroke-width="2.5"/>
@@ -48,21 +73,23 @@
                   </svg>
                 </a>
                 <a class="primary-cta r-primary-cta" href="{links/@start}">
-                  <span>{page-meta/cta_primary_label}</span>
+                  <span>{$startLink}</span>
                   <span aria-hidden="true">&gt;</span>
                 </a>
               </section>
 
               <section aria-labelledby="pipeline" class="pipeline r-pipeline-section">
-                <h2 id="pipeline" class="band-heading r-pipeline-heading">{page-meta/pipeline_code}</h2>
+                <h2 id="pipeline" class="band-heading r-pipeline-heading">{$p200}</h2>
                 <ol class="pipeline-steps">
-                  <xsl:for-each select="pipeline/step">
+                  <xsl:for-each select="$p200Subs">
+                    <xsl:variable name="stepNum" select="if (position() &lt; 10) then concat('0', position()) else string(position())"/>
+                    <xsl:variable name="stepTitle" select="normalize-space(replace(string-join(cm:text, ''), '·', ''))"/>
                     <li class="pipeline-step r-pipeline-step-{position()}">
                       <span class="step-main">
-                        <span class="step-num">{@number}</span>
+                        <span class="step-num">{$stepNum}</span>
                         <span class="step-body">
-                          <span class="step-title">{@title}</span>
-                          <code class="step-code">{@artifact}</code>
+                          <span class="step-title">{$stepTitle}</span>
+                          <code class="step-code">{cm:code[1]}</code>
                         </span>
                       </span>
                       <xsl:if test="position() &lt; last()">
@@ -74,11 +101,11 @@
               </section>
 
               <section class="example" id="example" aria-labelledby="example-title">
-                <h2 id="example-title" class="band-heading r-example-heading">{page-meta/example_code}</h2>
+                <h2 id="example-title" class="band-heading r-example-heading">{$p300}</h2>
                 <xsl:apply-templates select="example"/>
               </section>
 
-              <nav aria-label="{page-meta/reading_view_label}" class="views fastext-bar">
+              <nav aria-label="{$readingViewLabel}" class="views fastext-bar">
                 <xsl:for-each select="reading/view">
                   <a href="/?theme={@id}#example" class="fastext-key fastext-{@id} r-fastext-{@id}">
                     <xsl:if test="@id = ../@current">
@@ -92,43 +119,45 @@
           </div>
 
           <section class="overview-band" aria-labelledby="overview-heading">
-            <h2 id="overview-heading" class="band-heading overview-heading">{page-meta/overview_code}</h2>
+            <h2 id="overview-heading" class="band-heading overview-heading">{$p400}</h2>
             <div class="overview-grid">
               <div class="overview-lede">
-                <h3>{page-meta/brand_full}</h3>
+                <xsl:apply-templates select="$p400Lede" mode="sub-heading"/>
                 <div class="lede-copy">
-                  <xsl:apply-templates select="hero/cm:paragraph"/>
+                  <xsl:apply-templates select="$p400Lede" mode="sub-body"/>
                 </div>
                 <div class="overview-actions">
-                  <a class="teletext-btn teletext-btn-primary" href="{links/@start}">{page-meta/cta_primary_label} &gt;</a>
-                  <a class="teletext-btn" href="{links/@docs}">{page-meta/cta_secondary_label}</a>
-                  <a class="teletext-btn teletext-btn-xml" href="/xml/example">{page-meta/inspect_link_label}</a>
+                  <a class="teletext-btn teletext-btn-primary" href="{links/@start}">{$startLink} &gt;</a>
+                  <a class="teletext-btn" href="{links/@docs}">{$docsLink}</a>
+                  <a class="teletext-btn teletext-btn-xml" href="{$revealLink/@destination}">{$inspectLinkLabel}</a>
                 </div>
               </div>
 
               <div class="overview-steps">
-                <h3>{page-meta/pipeline_title}</h3>
+                <h3>{$p400Steps}</h3>
                 <ol class="overview-step-list">
-                  <xsl:for-each select="pipeline/step">
+                  <xsl:for-each select="$p200Subs">
+                    <xsl:variable name="stepNum" select="if (position() &lt; 10) then concat('0', position()) else string(position())"/>
+                    <xsl:variable name="stepTitle" select="normalize-space(replace(string-join(cm:text, ''), '·', ''))"/>
                     <li>
                       <div class="ov-step-head">
-                        <span class="ov-num">{@number}</span>
-                        <strong>{@title}</strong>
-                        <code>{@artifact}</code>
+                        <span class="ov-num">{$stepNum}</span>
+                        <strong>{$stepTitle}</strong>
+                        <code>{cm:code[1]}</code>
                       </div>
-                      <xsl:apply-templates select="cm:paragraph | cm:list"/>
+                      <xsl:apply-templates select="." mode="sub-body"/>
                     </li>
                   </xsl:for-each>
                 </ol>
               </div>
             </div>
 
-            <xsl:if test="extra-sections/section">
+            <xsl:if test="$p400Extras">
               <div class="extra-sections">
-                <xsl:for-each select="extra-sections/section">
+                <xsl:for-each select="$p400Extras">
                   <article class="extra-section">
-                    <h3>{@title}</h3>
-                    <xsl:apply-templates select="cm:*"/>
+                    <h3>{.}</h3>
+                    <xsl:apply-templates select="." mode="sub-body"/>
                   </article>
                 </xsl:for-each>
               </div>
@@ -136,13 +165,13 @@
           </section>
 
           <footer class="teletext-footer">
-            <span class="footer-brand">{page-meta/footer_copy}</span>
-            <nav class="footer-nav" aria-label="{page-meta/nav_footer_label}">
+            <span class="footer-brand"><xsl:apply-templates select="$footerPara/node()"/></span>
+            <nav class="footer-nav" aria-label="{$footerHeading}">
               <a href="/">{page-meta/brand}</a>
-              <a href="{links/@start}">{page-meta/nav_start_label}</a>
-              <a href="{links/@docs}">{page-meta/nav_docs_label}</a>
-              <a href="{links/@source}">{page-meta/nav_source_label}</a>
-              <a href="/xml/example">{page-meta/reveal_path_label}</a>
+              <a href="{links/@start}">{$startLink}</a>
+              <a href="{links/@docs}">{$docsLink}</a>
+              <a href="{$sourceLink/@destination}">{$sourceLink}</a>
+              <a href="{$revealLink/@destination}">{$revealLink/@destination}</a>
             </nav>
           </footer>
         </div>
@@ -150,13 +179,25 @@
     </html>
   </xsl:template>
 
+  <xsl:template match="cm:heading" mode="sub-heading">
+    <h3>{.}</h3>
+  </xsl:template>
+
+  <xsl:template match="cm:heading" mode="sub-body">
+    <xsl:variable name="h" select="."/>
+    <xsl:variable name="h2" select="preceding-sibling::cm:heading[@level='2'][1]"/>
+    <xsl:apply-templates select="following-sibling::*[not(self::cm:heading)][preceding-sibling::cm:heading[@level='3'][1] is $h][preceding-sibling::cm:heading[@level='2'][1] is $h2]"/>
+  </xsl:template>
+
   <xsl:template match="example">
-    <xsl:variable name="mdLabel" select="../page-meta/example_markdown_label"/>
-    <xsl:variable name="xmlLabel" select="../page-meta/example_xml_label"/>
-    <xsl:variable name="resLabel" select="../page-meta/example_result_label"/>
-    <xsl:variable name="statusLabel" select="../page-meta/example_status_label"/>
-    <xsl:variable name="specimenTag" select="../page-meta/example_specimen_tag"/>
-    <xsl:variable name="tableCaption" select="../page-meta/example_table_caption"/>
+    <xsl:variable name="doc" select="../page/cm:document"/>
+    <xsl:variable name="p300List" select="$doc/cm:list[count(preceding-sibling::cm:heading[@level='2']) = 2][1]"/>
+    <xsl:variable name="mdLabel" select="normalize-space(string-join($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Markdown source')]]/cm:paragraph/cm:text, ''))"/>
+    <xsl:variable name="xmlLabel" select="normalize-space(string-join($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Imported XML')]]/cm:paragraph/cm:text, ''))"/>
+    <xsl:variable name="resLabel" select="normalize-space(string-join($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Published result')]]/cm:paragraph/cm:text, ''))"/>
+    <xsl:variable name="statusLabel" select="normalize-space(string-join($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Status')]]/cm:paragraph/cm:text, ''))"/>
+    <xsl:variable name="specimenTag" select="string($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Specimen tag')]]/cm:paragraph/cm:code[1])"/>
+    <xsl:variable name="tableCaption" select="normalize-space(string-join($p300List/cm:item[cm:paragraph/cm:strong[starts-with(normalize-space(.), 'Table caption')]]/cm:paragraph/cm:text, ''))"/>
     <xsl:choose>
       <xsl:when test="../reading/@current = 'folio'">
         <article class="folio-example">
@@ -302,7 +343,10 @@
   <xsl:template match="cm:emph"><em><xsl:apply-templates/></em></xsl:template>
   <xsl:template match="cm:code"><code><xsl:value-of select="."/></code></xsl:template>
   <xsl:template match="cm:text"><xsl:value-of select="."/></xsl:template>
-  <xsl:template match="cm:link"><a href="{@destination}"><xsl:apply-templates/></a></xsl:template>
+  <xsl:template match="cm:link">
+    <xsl:variable name="dest" select="if (@destination = '$start') then /official/links/@start else if (@destination = '$docs') then /official/links/@docs else string(@destination)"/>
+    <a href="{$dest}"><xsl:apply-templates/></a>
+  </xsl:template>
   <xsl:template match="cm:list">
     <xsl:choose>
       <xsl:when test="@type = 'ordered'"><ol><xsl:apply-templates/></ol></xsl:when>
@@ -310,6 +354,5 @@
     </xsl:choose>
   </xsl:template>
   <xsl:template match="cm:item"><li><xsl:apply-templates/></li></xsl:template>
-  <xsl:template match="cm:html_block"/>
-  <xsl:template match="cm:html_inline"/>
+  <xsl:template match="cm:block_quote"><blockquote><xsl:apply-templates/></blockquote></xsl:template>
 </xsl:stylesheet>

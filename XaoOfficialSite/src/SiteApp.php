@@ -65,12 +65,10 @@ final class SiteApp
         }
 
         $doc = new DomDoc('official');
-        $meta = HomeDocument::populate($doc, $markdown);
-        $sourceUrl = ($meta['source_url'] ?? '') !== '' ? $meta['source_url'] : 'https://github.com/ndx-au/Xao';
+        HomeDocument::populate($doc, $markdown);
         $doc->ndAppendToRoot('links', null, [
             'docs' => rtrim($docs, '/') . '/doc/index',
             'start' => rtrim($docs, '/') . '/doc/getting-started',
-            'source' => $sourceUrl,
         ]);
         $doc->ndImportNode($example->getRoot());
         $xmlString = $parsed->toXml();
