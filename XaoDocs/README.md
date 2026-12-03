@@ -42,3 +42,5 @@ XaoDocs caches successful document responses for 60 seconds. HTML and XML entrie
 Set `XAODOCS_CACHE_TTL` to a lifetime in seconds, or `0` to disable caching. Content and stylesheet edits can take up to one TTL to appear. The default directory is `var/cache`, outside the public document root. For a read-only release, provision a private writable directory for the XaoDocs service, set `XAODOCS_CACHE_DIR` to its path and include that directory in `sandbox.allowed_roots`. An unwritable cache falls back to rendering each request. The application publishes entries by atomic rename so concurrent readers see complete responses.
 
 XaoDocs also supports the shared Xao settings. `XAO_CACHE_TTL` takes precedence over `XAODOCS_CACHE_TTL`. `XAODOCS_CACHE_DIR` takes precedence over `XAO_CACHE_DIR`. Immutable releases use separate cache keys.
+
+Successful HTML and XML responses advertise the remaining page-cache TTL in the HTTP `Cache-Control` header. Browsers and shared caches may reuse them until that deadline and must revalidate afterward. Health checks, application errors and documents served with caching disabled send `no-store`.

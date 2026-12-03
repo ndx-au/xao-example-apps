@@ -92,32 +92,39 @@ run_mode_suite() {
 
     local code body headers
 
+    headers="$TMP_DIR/cache-headers"
     # 1. Health endpoints
     code="$(curl -sS -o "$TMP_DIR/phc-health.out" -w '%{http_code}' "${BASE_URL}/_phc/health")"
     [[ "$code" == "200" ]] || fail "[${mode}] /_phc/health expected 200, got $code"
 
-    code="$(curl -sS -o "$TMP_DIR/app-health.out" -w '%{http_code}' "${BASE_URL}/health")"
+    code="$(curl -sS -D "$headers" -o "$TMP_DIR/app-health.out" -w '%{http_code}' "${BASE_URL}/health")"
     [[ "$code" == "200" ]] || fail "[${mode}] /health expected 200, got $code"
+    grep -Eiq '^cache-control: no-store[[:space:]]*$' "$headers"
     grep -q '"app":"XaoDocs"' "$TMP_DIR/app-health.out" || fail "[${mode}] /health missing XaoDocs marker"
     grep -q '"xsl_native":true' "$TMP_DIR/app-health.out" || fail "[${mode}] /health missing xsl_native:true"
     grep -q '"markdown_xml":true' "$TMP_DIR/app-health.out" || fail "[${mode}] /health missing markdown_xml:true"
 
     # Verify an actual cache hit and regeneration after expiry without timing thresholds.
-    curl -fsS "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/cold.xml"
+    curl -fsS -D "$headers" "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/cold.xml"
+    grep -Eiq '^cache-control: public, max-age=60, must-revalidate[[:space:]]*$' "$headers"
     local entries=("$cache_dir"/*.page)
     [[ ${#entries[@]} -eq 1 && -f "${entries[0]}" ]] || fail "[$mode] expected one cached XML response"
     printf '<!-- cache-hit-control -->' >> "${entries[0]}"
-    curl -fsS "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/warm.xml"
+    touch -d '40 seconds ago' "${entries[0]}"
+    curl -fsS -D "$headers" "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/warm.xml"
+    grep -Eiq '^cache-control: public, max-age=([1-9]|1[0-9]|20), must-revalidate[[:space:]]*$' "$headers"
     grep -q 'cache-hit-control' "$TMP_DIR/warm.xml" || fail "[$mode] expected cache hit"
     touch -d '2 minutes ago' "${entries[0]}"
-    curl -fsS "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/refreshed.xml"
+    curl -fsS -D "$headers" "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/refreshed.xml"
+    grep -Eiq '^cache-control: public, max-age=60, must-revalidate[[:space:]]*$' "$headers"
     cmp "$TMP_DIR/cold.xml" "$TMP_DIR/refreshed.xml" || fail "[$mode] expired XML was not rebuilt"
 
     # 2. All 5 themes on /doc/getting-started
     for theme in atlas folio console reader handbook; do
         body="$TMP_DIR/${mode}-${theme}.html"
-        code="$(curl -sS -o "$body" -w '%{http_code}' "${BASE_URL}/doc/getting-started?theme=${theme}")"
+        code="$(curl -sS -D "$headers" -o "$body" -w '%{http_code}' "${BASE_URL}/doc/getting-started?theme=${theme}")"
         [[ "$code" == "200" ]] || fail "[${mode}] theme=${theme} expected 200, got $code"
+        grep -Eiq '^cache-control: public, max-age=60, must-revalidate[[:space:]]*$' "$headers"
         assert_no_php_warnings "$body" "${mode} theme=${theme}"
         grep -q "data-theme=\"${theme}\"" "$body" || fail "[${mode}] theme=${theme} missing data-theme"
     done
@@ -162,8 +169,10 @@ run_mode_suite() {
     code="$(curl -sS -o /dev/null -w '%{http_code}' "${BASE_URL}/?theme=nonexistent")"
     [[ "$code" == "400" ]] || fail "[${mode}] unknown theme expected 400, got $code"
 
-    code="$(curl -sS -o /dev/null -w '%{http_code}' "${BASE_URL}/doc/does-not-exist")"
+    code="$(curl -sS -D "$headers" -o /dev/null -w '%{http_code}' "${BASE_URL}/doc/does-not-exist")"
     [[ "$code" == "404" ]] || fail "[${mode}] missing doc expected 404, got $code"
+
+    grep -Eiq '^cache-control: no-store[[:space:]]*$' "$headers"
 
     # 6. Worker isolation check (reader -> console -> default atlas)
     code="$(curl -sS -o "$TMP_DIR/${mode}-iso1.html" -w '%{http_code}' "${BASE_URL}/?theme=reader")"

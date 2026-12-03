@@ -23,6 +23,8 @@ use Xao\Xslt\Transformer;
  */
 final class DocsApp
 {
+    private const NO_STORE = ['Cache-Control' => 'no-store'];
+
     private ContentRepository $content;
     private ThemeRegistry $themes;
     private Transformer $transformer;
@@ -45,7 +47,7 @@ final class DocsApp
     {
         $upperMethod = strtoupper(trim($method));
         if ($upperMethod !== 'GET' && $upperMethod !== 'HEAD') {
-            return new Response(405, 'text/plain; charset=utf-8', "Method Not Allowed\n");
+            return new Response(405, 'text/plain; charset=utf-8', "Method Not Allowed\n", self::NO_STORE);
         }
 
         $pathOnly = $requestUri;
@@ -80,7 +82,7 @@ final class DocsApp
                 'themes' => count($this->themes->all()),
                 'pages' => count($this->content->listPages()),
             ], JSON_THROW_ON_ERROR);
-            return new Response(200, 'application/json; charset=utf-8', $payload . "\n");
+            return new Response(200, 'application/json; charset=utf-8', $payload . "\n", self::NO_STORE);
         }
 
         try {
@@ -111,9 +113,9 @@ final class DocsApp
             $source = $this->content->resolvePagePath($slug);
             if ($source !== null && $this->cache !== null) {
                 $key = implode("\n", [$source, $normalized, $activeTheme['id'], getenv('XAO_SITE_URL') ?: '']);
-                $cached = $this->cache->get($key);
+                $cached = $this->cache->getEntry($key);
                 if ($cached !== null) {
-                    return new Response(200, $wantsXml ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8', $cached);
+                    return $this->documentResponse($wantsXml, $cached['body'], $cached['remainingTtl']);
                 }
             }
             $page = $source === null ? null : $this->content->getPage($slug);
@@ -131,7 +133,7 @@ final class DocsApp
             if ($wantsXml) {
                 $xml = $conglomeration->toXml(true);
                 $this->cache?->put($key, $xml);
-                return new Response(200, 'application/xml; charset=utf-8', $xml);
+                return $this->documentResponse(true, $xml, $this->cache?->ttlSeconds() ?? 0);
             }
 
             $html = $this->transformer->transform($conglomeration, $activeTheme['stylesheet'], [
@@ -144,20 +146,30 @@ final class DocsApp
             }
 
             $this->cache?->put($key, $html);
-            return new Response(200, 'text/html; charset=utf-8', $html);
+            return $this->documentResponse(false, $html, $this->cache?->ttlSeconds() ?? 0);
         } catch (TransformException $e) {
             return new Response(
                 $e->getHttpStatus(),
                 'text/plain; charset=utf-8',
-                'XSLT Transformation Error (' . $e->getErrorCode() . '): ' . $e->getMessage() . "\n"
+                'XSLT Transformation Error (' . $e->getErrorCode() . '): ' . $e->getMessage() . "\n",
+                self::NO_STORE
             );
         } catch (XaoException $e) {
             return new Response(
                 500,
                 'text/plain; charset=utf-8',
-                'Application Error (' . $e->getErrorCode() . '): ' . $e->getMessage() . "\n"
+                'Application Error (' . $e->getErrorCode() . '): ' . $e->getMessage() . "\n",
+                self::NO_STORE
             );
         }
+    }
+
+    private function documentResponse(bool $xml, string $body, int $remainingTtl): Response
+    {
+        $headers = $remainingTtl > 0
+            ? ['Cache-Control' => "public, max-age=$remainingTtl, must-revalidate"]
+            : self::NO_STORE;
+        return new Response(200, $xml ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8', $body, $headers);
     }
 
     /**
@@ -288,9 +300,9 @@ final class DocsApp
             if (!str_starts_with(ltrim($html), '<!DOCTYPE')) {
                 $html = "<!DOCTYPE html>\n" . $html;
             }
-            return new Response($status, 'text/html; charset=utf-8', $html);
+            return new Response($status, 'text/html; charset=utf-8', $html, self::NO_STORE);
         } catch (\Throwable $e) {
-            return new Response($status, 'text/plain; charset=utf-8', $code . ': ' . $message . "\n");
+            return new Response($status, 'text/plain; charset=utf-8', $code . ': ' . $message . "\n", self::NO_STORE);
         }
     }
 }

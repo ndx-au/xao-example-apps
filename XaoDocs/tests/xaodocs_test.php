@@ -45,6 +45,9 @@ assertTrue(count($allThemes) === 5, 'expected 5 XSLT themes');
 $transformer = Transformer::createDefault($themesDir);
 $app = new DocsApp($repo, $themes, $transformer);
 
+$disabled = new DocsApp($repo, $themes, $transformer, new \Xao\Cache\PageCache($baseDir, 0));
+assertTrue($disabled->handle('GET', '/xml/index')->getHeaders()['Cache-Control'] === 'no-store', 'disabled cache forbids downstream storage');
+
 $themeMarkers = [
     'atlas' => ['class="atlas-grid"', 'class="atlas-sidebar"', 'class="atlas-outline"'],
     'folio' => ['class="folio-spread"', 'class="folio-chapter"', 'class="chapter-num"'],
