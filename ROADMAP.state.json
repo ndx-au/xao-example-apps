@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "repository": "ndx-au/xao-example-apps",
-  "reconciled_at": "2026-12-03T04:44:01.587289+00:00",
-  "roadmap_sha256": "1a4959737aa72362231024872f75225460855d9e78d177b6232058297bf865ff",
+  "reconciled_at": "2026-12-03T04:44:20.730120+00:00",
+  "roadmap_sha256": "753a8f7df7275e86057475800e74a2a99ec9ea5cada2ff340261327562446ca6",
   "phases": [
     {
       "id": "P00",
@@ -72,9 +72,30 @@
     },
     {
       "id": "P04",
-      "status": "UNPLANNED",
+      "status": "OPEN",
       "complete": false,
-      "slices": []
+      "slices": [
+        {
+          "id": "P04-S01",
+          "issue": 6,
+          "url": "https://github.com/ndx-au/xao-example-apps/issues/6",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-03T04:44:13Z",
+          "evidence": [],
+          "review_clean": false
+        },
+        {
+          "id": "P04-S02",
+          "issue": 7,
+          "url": "https://github.com/ndx-au/xao-example-apps/issues/7",
+          "state": "open",
+          "state_reason": null,
+          "updated_at": "2026-12-03T04:44:16Z",
+          "evidence": [],
+          "review_clean": false
+        }
+      ]
     }
   ]
 }

@@ -69,6 +69,11 @@ Call `processContentCallbacks()` once after all imports. Append the collected pa
 
 **Milestone exit:** Use two tunnel notes that each mention a headlamp and an open-air stop requiring a different item. Verify two checklist items, both headlamp backlinks, and exactly two light-required stops in the XML and HTML. A same-name gear element in another namespace contributes nothing. A subsequent equipment-free trail produces an empty list and zero light-required stops in both PHC modes.
 
+**Workslices**
+
+- [P04-S01](https://github.com/ndx-au/xao-example-apps/issues/6) — Build a packing list from trail notes. Depends on Xao bd04369 or later with Content Callbacks.
+- [P04-S02](https://github.com/ndx-au/xao-example-apps/issues/7) — Independent phase review. Depends on P04-S01.
+
 ## Future hosting
 
 A later milestone can provision a production VM running PHC for the example applications, with production Caddy routing each applicable canonical hostname to its app. M0 closes with a locally verified website release candidate. Public cutover belongs to the hosting milestone.
