@@ -30,9 +30,74 @@
               <li><h3>Transform</h3><p>Apply an XSLT stylesheet to turn that tree into accessible HTML.</p><code>page.xsl → HTML</code></li>
             </ol>
           </section>
+          <section class="example" id="example" aria-labelledby="example-title">
+            <h2 id="example-title">Inside a working page</h2>
+            <nav aria-label="Reading view" class="views">
+              <span>Reading view</span>
+              <xsl:for-each select="reading/view">
+                <a href="/?theme={@id}#example">
+                  <xsl:if test="@id = ../@current"><xsl:attribute name="aria-current">true</xsl:attribute></xsl:if>
+                  <xsl:value-of select="."/>
+                </a>
+              </xsl:for-each>
+            </nav>
+            <xsl:apply-templates select="example"/>
+            <a href="/xml/example">Inspect the example XML</a>
+          </section>
         </main>
         <footer><div class="wrap">Xao · XML Application Objects</div></footer>
       </body>
     </html>
   </xsl:template>
+  <xsl:template match="example">
+    <xsl:choose>
+      <xsl:when test="../reading/@current = 'folio'">
+        <article class="folio-example">
+          <h3>Published result</h3><xsl:apply-templates select="cm:document"/>
+          <aside><h3>Manuscript</h3><xsl:apply-templates select="markdown" mode="code-block"/>
+            <h3>Imported XML</h3><xsl:apply-templates select="../example-xml" mode="code-block"/></aside>
+        </article>
+      </xsl:when>
+      <xsl:when test="../reading/@current = 'console'">
+        <div class="console-example">
+          <details open="open"><summary>Markdown input</summary><xsl:apply-templates select="markdown" mode="code-block"/></details>
+          <details open="open"><summary>Imported XML</summary><xsl:apply-templates select="../example-xml" mode="code-block"/></details>
+          <details open="open"><summary>Published result</summary><xsl:apply-templates select="cm:document"/></details>
+        </div>
+      </xsl:when>
+      <xsl:when test="../reading/@current = 'reader'">
+        <div class="reader-example">
+          <h3>Published result</h3><xsl:apply-templates select="cm:document"/>
+          <figure><figcaption>Markdown source</figcaption><xsl:apply-templates select="markdown" mode="code-block"/></figure>
+          <figure><figcaption>Imported XML</figcaption><xsl:apply-templates select="../example-xml" mode="code-block"/></figure>
+        </div>
+      </xsl:when>
+      <xsl:when test="../reading/@current = 'handbook'">
+        <table class="handbook-example">
+          <caption>Page transformation</caption>
+          <tbody>
+            <tr><th scope="row">Markdown</th><td><xsl:apply-templates select="markdown" mode="code-block"/></td></tr>
+            <tr><th scope="row">Imported XML</th><td><xsl:apply-templates select="../example-xml" mode="code-block"/></td></tr>
+            <tr><th scope="row">Published result</th><td><xsl:apply-templates select="cm:document"/></td></tr>
+          </tbody>
+        </table>
+      </xsl:when>
+      <xsl:otherwise>
+        <dl class="atlas-example">
+          <dt>Markdown source</dt><dd><xsl:apply-templates select="markdown" mode="code-block"/></dd>
+          <dt>Imported XML</dt><dd><xsl:apply-templates select="../example-xml" mode="code-block"/></dd>
+          <dt>Published result</dt><dd><xsl:apply-templates select="cm:document"/></dd>
+        </dl>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="*" mode="code-block"><pre><code><xsl:value-of select="."/></code></pre></xsl:template>
+  <xsl:template match="cm:document"><div class="published"><xsl:apply-templates/></div></xsl:template>
+  <xsl:template match="cm:paragraph"><p><xsl:apply-templates/></p></xsl:template>
+  <xsl:template match="cm:strong"><strong><xsl:apply-templates/></strong></xsl:template>
+  <xsl:template match="cm:emph"><em><xsl:apply-templates/></em></xsl:template>
+  <xsl:template match="cm:code"><code><xsl:value-of select="."/></code></xsl:template>
+  <xsl:template match="cm:text"><xsl:value-of select="."/></xsl:template>
+  <xsl:template match="cm:html_block"/>
+  <xsl:template match="cm:html_inline"/>
 </xsl:stylesheet>

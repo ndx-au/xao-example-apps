@@ -30,6 +30,18 @@ for mode in isolate worker; do
     url="http://127.0.0.1:$port"
     curl -fsS "$url/" > "$stage/home"
     grep -Fq 'From Markdown' "$stage/home"
+    curl -fsS "$url/xml/example" > "$stage/example.xml"
+    for view in atlas folio console reader handbook; do
+        curl -fsS "$url/?theme=$view" > "$stage/$view.html"
+        python3 tests/check_example.py "$view" "$stage/$view.html" "$stage/example.xml" content/example.md
+    done
+    test "$(curl -sS -o /dev/null -w '%{http_code}' "$url/?theme=missing")" = 400
+    sed 's/class="atlas-example"/class="wrong-example"/' "$stage/atlas.html" > "$stage/wrong.html"
+    if python3 tests/check_example.py atlas "$stage/wrong.html" "$stage/example.xml" content/example.md >"$stage/control.log" 2>&1; then
+        echo "The structural control accepted a wrong Atlas view" >&2
+        exit 1
+    fi
+    grep -Fq 'Missing atlas structure' "$stage/control.log"
     curl -fsS "$url/assets/site.css" > /dev/null
     test "$(curl -sS -o /dev/null -w '%{http_code}' "$url/missing")" = 404
     test "$(curl --path-as-is -sS -o /dev/null -w '%{http_code}' "$url/%2e%2e/private")" = 403
