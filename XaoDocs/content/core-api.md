@@ -105,3 +105,16 @@ All exceptions extend `Xao\Exceptions\XaoException` (`getErrorCode()`, `getConte
 - `Xao\Exceptions\TransformException` (adds `getHttpStatus(): int`)
 - `Xao\Exceptions\XsltTransformException` (extends `TransformException` for native/driver XSLT errors)
 - `Xao\Exceptions\InvalidSlugException` (adds `getHttpStatus(): int`)
+
+## Rendered page caching
+
+Use `Xao\Cache\PageCache` for public XML or HTML that can be reused across requests. Validate the route and decide whether the caller may see the response before consulting the cache. Include every output variant in the key.
+
+```php
+$cache = \Xao\Cache\PageCache::forApp($appRoot);
+$html = $cache->remember("html/$slug/$theme", function () use ($transformer, $doc, $stylesheet) {
+    return $transformer->transform($doc, $stylesheet);
+});
+```
+
+Move XML assembly inside the callback to skip the whole pipeline on a hit. Use a separate key for an XML representation. The default TTL is 60 seconds. Allow `XAO_CACHE_DIR` and `XAO_CACHE_TTL` in the PHC environment and grant the sandbox access to the app's private writable cache directory. A TTL of zero disables caching.

@@ -8,7 +8,7 @@ queue = 16
 
 [sandbox]
 allowed_roots = ["public", "src", "content", "themes", "var/cache", "../../Xao/src"]
-env_allowlist = ["XAODOCS_CACHE_TTL", "XAODOCS_CACHE_DIR", "XAO_SITE_URL", "XAO_ROOT"]
+env_allowlist = ["XAO_CACHE_DIR", "XAO_CACHE_TTL", "XAODOCS_CACHE_TTL", "XAODOCS_CACHE_DIR", "XAO_SITE_URL", "XAO_ROOT"]
 allow_network = false
 allow_file_databases = false
 

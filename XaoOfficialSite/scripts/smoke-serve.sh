@@ -19,8 +19,10 @@ cp -R src public tests "$stage/app/"
 "$phc" check "$stage"
 "$phc" run tests/home_test.php
 for mode in isolate worker; do
-    sed -e "s/:8081/:$port/" -e "s/mode = \"isolate\"/mode = \"$mode\"/" -e 's/workers = 2/workers = 1/' phc.toml > "$config"
-    "$phc" serve "$config" > "$stage/serve.log" 2>&1 &
+    cache="$stage/cache-$mode"
+    mkdir "$cache"
+    sed -e "s|\"var/cache\"|\"$cache\"|" -e "s/:8081/:$port/" -e "s/mode = \"isolate\"/mode = \"$mode\"/" -e 's/workers = 2/workers = 1/' phc.toml > "$config"
+    XAO_CACHE_DIR="$cache" XAO_CACHE_TTL=60 "$phc" serve "$config" > "$stage/serve.log" 2>&1 &
     server=$!
     for _ in {1..60}; do
         if ! kill -0 "$server" 2>/dev/null; then cat "$stage/serve.log"; exit 1; fi
@@ -30,6 +32,14 @@ for mode in isolate worker; do
     url="http://127.0.0.1:$port"
     curl -fsS "$url/" > "$stage/home"
     grep -Fq 'From Markdown' "$stage/home"
+    entries=("$cache"/*.page)
+    test "${#entries[@]}" = 1
+    printf '<!-- warm-control -->' >> "${entries[0]}"
+    curl -fsS "$url/" > "$stage/hit"
+    grep -Fq 'warm-control' "$stage/hit"
+    touch -d '2 minutes ago' "${entries[0]}"
+    curl -fsS "$url/" > "$stage/regenerated"
+    cmp "$stage/home" "$stage/regenerated"
     curl -fsS "$url/xml/example" > "$stage/example.xml"
     for view in atlas folio console reader handbook; do
         curl -fsS "$url/?theme=$view" > "$stage/$view.html"

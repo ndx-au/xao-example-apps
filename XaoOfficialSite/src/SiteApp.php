@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace XaoSite;
 
+use Xao\Cache\PageCache;
 use Xao\DomDoc;
 use Xao\Http\Response;
 use Xao\Xslt\Transformer;
@@ -29,19 +30,30 @@ final class SiteApp
             return new Response(400, 'text/plain', "Unknown reading view\n");
         }
 
+        $docs = getenv('XAO_DOCS_URL') ?: 'https://docs.xao.ndx.au';
+        if ($path === '/' && !preg_match('~^https?://[a-zA-Z0-9.-]+(:[0-9]+)?/?$~D', $docs)) {
+            return new Response(500, 'text/plain', "Invalid documentation origin\n");
+        }
+        $xml = $path === '/xml/example';
+        $key = $xml ? 'example.xml' : "html/$view/$docs";
+        $cache = PageCache::forApp($base);
+        $body = $cache->remember($key, function () use ($base, $xml, $view, $views, $docs): string {
+            return $this->render($base, $xml, $view, $views, $docs);
+        });
+        return new Response(200, $xml ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8', $body);
+    }
+
+    private function render(string $base, bool $xml, string $view, array $views, string $docs): string
+    {
         $source = file_get_contents($base . '/content/example.md');
         $parsed = new DomDoc(phc_markdown_to_dom($source, ['unsafe_html' => false]));
         $example = new DomDoc('example');
         $example->ndAppendToRoot('markdown', $source);
         $example->ndImportNode($parsed->getRoot());
-        if ($path === '/xml/example') {
-            return new Response(200, 'application/xml; charset=utf-8', $example->toXml());
+        if ($xml) {
+            return $example->toXml();
         }
 
-        $docs = getenv('XAO_DOCS_URL') ?: 'https://docs.xao.ndx.au';
-        if (!preg_match('~^https?://[a-zA-Z0-9.-]+(:[0-9]+)?/?$~D', $docs)) {
-            return new Response(500, 'text/plain', "Invalid documentation origin\n");
-        }
         $doc = new DomDoc('official');
         $doc->ndAppendToRoot('links', null, [
             'docs' => rtrim($docs, '/') . '/doc/index',
@@ -57,7 +69,6 @@ final class SiteApp
         foreach ($views as $id) {
             $doc->ndAppendToNode($reading, 'view', ucfirst($id), ['id' => $id]);
         }
-        $html = Transformer::createDefault($base . '/themes')->transform($doc, 'home.xsl');
-        return new Response(200, 'text/html; charset=utf-8', $html);
+        return Transformer::createDefault($base . '/themes')->transform($doc, 'home.xsl');
     }
 }

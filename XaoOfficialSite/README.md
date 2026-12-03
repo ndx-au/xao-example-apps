@@ -37,3 +37,7 @@ node XaoOfficialSite/scripts/qualify-site.cjs
 The browser check uses Playwright with Chromium installed on the development machine. For an isolated installation, use `npm install --prefix /tmp/xao-qa playwright`, run `/tmp/xao-qa/node_modules/.bin/playwright install chromium`, then set `NODE_PATH=/tmp/xao-qa/node_modules` for the Node command. Set `SITE_URL` and `DOCS_URL` when the servers use other ports, with matching origins in their PHC environment settings.
 
 The browser disables JavaScript and uses Tab and Enter to visit the getting-started guide, return home, and open the documentation index at 375px and 1440px. It checks focus, titles, page width, and canonical links across all five reading views. The smoke suites exercise the XML endpoints and cross-request isolation in isolate and worker modes.
+
+## Render cache
+
+The homepage caches each reading view and documentation origin separately. The public XML example has one shared representation. Both use the Xao page cache with a 60-second default TTL. Configure an app-private writable directory with `XAO_CACHE_DIR` and list it in the PHC sandbox roots. Set `XAO_CACHE_TTL=0` to render every request.

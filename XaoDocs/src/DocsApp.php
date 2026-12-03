@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace XaoDocs;
 
+use Xao\Cache\PageCache;
 use Xao\DomDoc;
 use Xao\Exceptions\InvalidSlugException;
 use Xao\Exceptions\TransformException;
