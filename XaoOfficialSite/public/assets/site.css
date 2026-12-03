@@ -32,3 +32,19 @@ h1 { font-size:clamp(2.5rem,5vw,3.5rem); line-height:1.06; margin:.9rem 0; max-w
 code { color:var(--blue); margin-top:auto; }
 footer { background:var(--panel); color:#45464a; font-size:.85rem; padding:1.35rem 0; }
 @media(max-width:600px) { .pipeline ol { grid-template-columns:1fr; } .pipeline p { margin-bottom:.7rem; } .mast,nav { gap:.8rem; } }
+
+.example { border-top:1px solid var(--rule); padding:2rem 0 4rem; }
+.example h2 { font:500 clamp(1.8rem,4vw,2.7rem)/1.15 Georgia,serif; margin:0 0 1rem; }
+.example h3 { font-size:1.4rem; }
+.views { gap:.5rem 1rem; margin-bottom:1.5rem; }
+.views span, .example dt, .example figcaption, .example summary, .example caption { font-weight:600; }
+.views a[aria-current] { color:var(--ink); text-decoration-thickness:.2em; }
+.example pre { background:var(--panel); padding:.8rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+.example dd, .example figure { margin:.5rem 0 1.3rem; }
+.example details { padding:.7rem; border-top:1px solid var(--rule); }
+.example summary { cursor:pointer; }
+.example aside { border-left:2px solid var(--rule); padding-left:1rem; }
+.handbook-example { width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:1rem; }
+.handbook-example caption { text-align:left; }
+.handbook-example th, .handbook-example td { border-bottom:1px solid var(--rule); text-align:left; vertical-align:top; padding:.5rem; }
+.handbook-example th { width:27%; overflow-wrap:anywhere; }
