@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  background: #fbf9f6;
+  color: #1c1917;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { padding: 1rem max(1rem, calc((100% - 44rem) / 2)); border-bottom: 1px solid #cec8bf; }
+header a { font: bold 1.25rem Georgia, serif; text-decoration: none; color: inherit; }
+main { margin: clamp(1rem, 5vw, 4rem) auto; max-width: 46rem; padding: 0 1rem; }
+article {
+  background: #fff;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border: 1px solid #d9d3ca;
+  border-radius: .25rem;
+}
+h1 { margin: 0; font: normal clamp(2.5rem, 6vw, 4rem)/1.05 Georgia, serif; letter-spacing: -.04em; }
+p { line-height: 1.55; color: #57534e; }
+form, dl { margin-top: 2rem; border-top: 1px solid #d9d3ca; }
+label, dt { display: block; margin: 1.4rem 0 .5rem; font: 600 .95rem ui-monospace, monospace; }
+textarea { width: 100%; border: 1px solid #817a70; border-radius: .25rem; padding: .8rem; font: inherit; color: inherit; background: #fbf9f6; }
+textarea { resize: vertical; min-height: 8rem; }
+.primary { display: inline-block; margin-top: 1.3rem; padding: .85rem 1.5rem; background: #9a3412; border: 0; border-radius: .25rem; color: white; font: 600 1rem system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.primary:hover { background: #72270d; }
+:focus-visible { outline: 3px solid #9a3412; outline-offset: 3px; }
+a, .error { color: #892d10; }
+dd { margin: 0; overflow-wrap: anywhere; }
+fieldset { border: 0; padding: 0; margin: 1.5rem 0; min-width: 0; }
+legend, label[for="message"] { font: 600 .82rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+.choices { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .6rem; }
+.choice { flex: 1 1 10rem; display: flex; align-items: center; gap: .5rem; padding: 1rem; margin: 0; border: 1px solid #b4aea4; border-radius: .25rem; font: 500 1rem Georgia, serif; cursor: pointer; background: #faf8f5; }
+.choice:has(:checked) { border-color: #9a3412; background: white; }
+input { accent-color: #9a3412; }
+.actions { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+small { color: #57534e; font-family: ui-monospace, monospace; }
