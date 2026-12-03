@@ -1,0 +1,22 @@
+{
+  "projectId": "5058129179278826198",
+  "designSystem": "assets/cdd91daefabd466cbece7665a573b884",
+  "document": "design/DESIGN.md",
+  "source": "generate_screen_from_text: designSystem.designSystem.styleGuidelines",
+  "screens": [
+    {
+      "id": "6c74550ac2984c3693bc46ae7db33230",
+      "name": "projects/5058129179278826198/screens/6c74550ac2984c3693bc46ae7db33230",
+      "title": "Xao Mail Forms \u2014 Draft Prepared",
+      "html": "design/draft.html",
+      "screenshot": "design/draft.png"
+    },
+    {
+      "id": "415a35ad7cb846a4a7fdda729a82c5b5",
+      "name": "projects/5058129179278826198/screens/415a35ad7cb846a4a7fdda729a82c5b5",
+      "title": "Xao Mail Forms \u2014 Contact Enquiry",
+      "html": "design/form.html",
+      "screenshot": "design/form.png"
+    }
+  ]
+}
