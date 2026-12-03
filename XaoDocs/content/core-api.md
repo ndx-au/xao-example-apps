@@ -63,6 +63,12 @@ Core XML Application Object wrapping `DOMDocument` and `DOMXPath`:
 - `static parseXmlToDomDocument(string $xml): DOMDocument` — rejects empty XML and `<!DOCTYPE` / `<!ENTITY` declarations.
 - `static resolveSafeFilePath(string $filePath, ?string $baseDir = null): string` — enforces `realpath()` base-directory containment.
 
+### Content Callbacks
+
+Register PHP callables on the document being assembled. Use `onElement(string $localName, callable $handler, string $namespaceUri = '')` for an element name and `onXPath(string $selector, callable $handler, array $namespaces = [])` for a node selection. Namespace matching uses the URI, so the author can choose a different prefix in each imported fragment.
+
+Call `processContentCallbacks()` after importing the fragments and before the XSLT transformation. It selects all matches first, then invokes each handler with one matched node in registration order. Elements added by a handler become eligible on a subsequent explicit pass. Select the owning element for portable edits, since PHC can store leaf text directly on its element.
+
 ## `Xao\DomFactory`
 
 Source: `src/DomFactory.php`

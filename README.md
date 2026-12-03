@@ -36,4 +36,10 @@ This runs `phc check`, `phc run tests/xaodocs_test.php`, and live `phc serve` HT
 
 ## Contributing & Example App Conventions
 
-See [AGENTS.md](AGENTS.md) for architecture invariants, PHC `xee-xslt` authoring rules, security defaults, worker-mode bootstrap requirements, and verification standards for adding new example applications.
+See [AGENTS.md](AGENTS.md) for the delivery workflow and project standards, including PHC `xee-xslt` authoring rules, security defaults, worker-mode bootstrap requirements, and verification for new example applications.
+
+Use the [roadmap](ROADMAP.md) to plan milestones, phases, and workslices. Record meaningful work in the append-only [dotProgress log](.progress/README.md).
+
+## Attribution
+
+The bundled dotProgress specification and optional agent integration come from upstream revision `64c6d08`. Its MIT notice covers those materials. [Progress specification](.progress/README.md) · [Upstream](https://github.com/ndx-au/dotProgress) · [License](.progress/LICENSE)
