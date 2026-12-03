@@ -16,6 +16,11 @@ The proposed home page opens with “From Markdown to a page you can inspect.”
 
 **Exit:** From a fresh visit with JavaScript disabled, a reader can explain Xao's XML-to-XSLT flow from the home page, open the getting-started guide, browse the documentation index, and reach the Xao source repository. Verify the existing document URLs still resolve directly.
 
+**Workslices**
+
+- [P00-S01](https://github.com/ndx-au/xao-example-apps/issues/2) — Give the project a front door. Depends on Phase entry as specified below.
+- [P00-S02](https://github.com/ndx-au/xao-example-apps/issues/3) — Independent phase review. Depends on P00-S01.
+
 ### P01 — Let readers inspect a working example
 
 **Entry:** P00 navigation and home page are in place.
