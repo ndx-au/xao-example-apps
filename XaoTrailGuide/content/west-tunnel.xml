@@ -1,0 +1,4 @@
+<fragment><trail:stop xmlns:trail="urn:xao:trail" id="west-tunnel" title="West Tunnel">
+  <trail:note>Follow the brick arch to the far portal. The middle stretch stays dark even at midday.</trail:note>
+  <trail:gear id="lamp" label="Headlamp" stop="west-tunnel"/>
+</trail:stop></fragment>
