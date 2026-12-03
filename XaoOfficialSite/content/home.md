@@ -1,0 +1,1 @@
+Xao is XML Application Objects, a PHP framework for content-driven websites. It brings Markdown, database records, and XML fragments into one document. XSLT 3.0 turns that document into the page you read.

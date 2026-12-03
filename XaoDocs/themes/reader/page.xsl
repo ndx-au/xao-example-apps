@@ -112,6 +112,7 @@
             High-contrast WCAG AAA typography ·
             <a href="{request/@xml-url}">Inspect underlying XML document</a>
           </p>
+          <a href="{site/@homepage}">Xao project home</a>
         </footer>
       </body>
     </html>

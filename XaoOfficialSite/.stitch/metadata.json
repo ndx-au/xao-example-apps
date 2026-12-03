@@ -1,0 +1,8 @@
+{
+  "projectId": "9907008381819685464",
+  "screenId": "d60208c595e342388380423834c984a2",
+  "designSystemId": "assets/347520a19afb4560a2b7e6f254f81a56",
+  "designDocument": "../design/DESIGN.md",
+  "designDocumentSource": "generate_screen_from_text outputComponents.designSystem.designSystem.styleGuidelines",
+  "exports": ["home.html", "home.png"]
+}

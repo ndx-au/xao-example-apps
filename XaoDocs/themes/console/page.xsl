@@ -86,6 +86,7 @@
 
         <footer class="console-footer">
           <span>Xao {site/@version} · Native XSLT 3.0 Operations View · Zero Sidecar · Zero Composer</span>
+          <a href="{site/@homepage}">Xao project home</a>
         </footer>
       </body>
     </html>
