@@ -31,7 +31,7 @@ The proposed home page opens with “From Markdown to a page you can inspect.”
 
 **Workslices**
 
-- [P01-S01](https://github.com/ndx-au/xao-example-apps/issues/8) — Let readers inspect a working example. Depends on P00-S02 (https://github.com/ndx-au/xao-example-apps/issues/3), currently pending independent verification.
+- [P01-S01](https://github.com/ndx-au/xao-example-apps/issues/8) — Let readers inspect a working example. Depends on P00-S02 (https://github.com/ndx-au/xao-example-apps/issues/3).
 - [P01-S02](https://github.com/ndx-au/xao-example-apps/issues/9) — Independent phase review. Depends on P01-S01.
 
 ### P02 — Qualify the site for publication
@@ -44,7 +44,7 @@ The proposed home page opens with “From Markdown to a page you can inspect.”
 
 **Workslices**
 
-- [P02-S01](https://github.com/ndx-au/xao-example-apps/issues/10) — Qualify the site for publication. Depends on P01-S02 (https://github.com/ndx-au/xao-example-apps/issues/9), currently pending independent verification.
+- [P02-S01](https://github.com/ndx-au/xao-example-apps/issues/10) — Qualify the site for publication. Depends on P01-S02 (https://github.com/ndx-au/xao-example-apps/issues/9).
 - [P02-S02](https://github.com/ndx-au/xao-example-apps/issues/11) — Independent phase review. Depends on P02-S01.
 
 ## M1 — Contact forms backed by SQLite
