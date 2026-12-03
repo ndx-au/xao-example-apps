@@ -146,6 +146,8 @@ blockquote {
   background: var(--surface);
 }
 
+.reader-main article { overflow-wrap: anywhere; }
+
 .page-neighbors {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -155,6 +157,7 @@ blockquote {
   border-top: 2px solid var(--border);
 }
 .page-neighbors a {
+  overflow-wrap: anywhere;
   display: block;
   padding: 0.85rem 1rem;
   border: 2px solid var(--border);

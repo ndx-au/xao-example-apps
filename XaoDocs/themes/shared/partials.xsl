@@ -16,6 +16,9 @@
         <xsl:otherwise>{page/@title} — XaoDocs</xsl:otherwise>
       </xsl:choose>
     </title>
+    <xsl:if test="page and not(error)">
+      <link rel="canonical" href="{if (page/@slug = 'index') then 'https://docs.xao.ndx.au/' else concat('https://docs.xao.ndx.au/doc/', page/@slug)}"/>
+    </xsl:if>
     <link rel="stylesheet" href="{$cssHref}"/>
     <xsl:if test="$activeTheme != 'reader'">
       <script src="/assets/app.js" defer="defer"></script>

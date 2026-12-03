@@ -159,6 +159,7 @@ blockquote { margin: 1rem 0; padding: 0.65rem 1rem; border-left: 3px solid var(-
   font-family: system-ui, -apple-system, sans-serif;
 }
 .page-neighbors a {
+  overflow-wrap: anywhere;
   display: block;
   padding: 0.9rem 1rem;
   background: var(--surface);
@@ -175,6 +176,6 @@ blockquote { margin: 1rem 0; padding: 0.65rem 1rem; border-left: 3px solid var(-
 .folio-colophon { font-family: system-ui, -apple-system, sans-serif; font-size: 0.85rem; color: var(--muted); margin-top: 1.5rem; }
 
 @media (max-width: 720px) {
-  .folio-chapter { grid-template-columns: 1fr; gap: 0.5rem; }
+  .folio-chapter { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .folio-chapter-index ol { columns: 1; }
 }
