@@ -57,6 +57,10 @@ foreach ($themeMarkers as $themeId => $markers) {
     $res = $app->handle('GET', '/doc/getting-started', ['theme' => $themeId]);
     assertTrue($res->getStatus() === 200, "theme {$themeId} status 200");
     assertTrue(str_starts_with($res->getBody(), '<!DOCTYPE html>'), "theme {$themeId} starts with DOCTYPE html");
+    assertTrue(
+        preg_match('/<(script|div|span|p|section|aside|main|nav|header|footer|article|ul|ol|li)\b[^>]*\/>/i', $res->getBody()) === 0,
+        "theme {$themeId} must not emit self-closing non-void HTML tags"
+    );
     foreach ($markers as $marker) {
         assertTrue(str_contains($res->getBody(), $marker), "theme {$themeId} missing structural marker: {$marker}");
     }
