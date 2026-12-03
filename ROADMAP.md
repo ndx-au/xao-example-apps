@@ -29,6 +29,11 @@ The proposed home page opens with “From Markdown to a page you can inspect.”
 
 **Exit:** Compare the displayed example with the served XML. Switch among all five views on the same document with JavaScript disabled. Verify each view renders its own structure, preserves the example content, and exposes a keyboard-accessible way to switch again.
 
+**Workslices**
+
+- [P01-S01](https://github.com/ndx-au/xao-example-apps/issues/8) — Let readers inspect a working example. Depends on P00-S02 (https://github.com/ndx-au/xao-example-apps/issues/3), currently pending independent verification.
+- [P01-S02](https://github.com/ndx-au/xao-example-apps/issues/9) — Independent phase review. Depends on P01-S01.
+
 ### P02 — Qualify the site for publication
 
 **Entry:** P00 and P01 pass together.
