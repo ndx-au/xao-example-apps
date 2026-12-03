@@ -4,6 +4,13 @@ A showcase of what is possible with **[Xao](https://github.com/ndx-au/Xao)** ([x
 
 ## Examples
 
+| Application | What to try |
+| --- | --- |
+| [XaoOfficialSite](XaoOfficialSite/README.md) | Start at the project home and follow the guide into the separately served documentation. |
+| [XaoDocs](XaoDocs/README.md) | Read the same documentation through five structural XSLT themes and inspect the XML behind each page. |
+| [XaoMailForms](XaoMailForms/README.md) | Choose a topic from a SQLite directory and open a pre-addressed draft in your email client. |
+| [XaoTrailGuide](XaoTrailGuide/README.md) | Follow the headlamp entry back to both tunnels and inspect how Content Callbacks built the packing list. |
+
 ### [`XaoDocs/`](XaoDocs/README.md) — Flat-File Markdown + Multi-Theme XSLT 3.0 CMS
 A flat-file documentation CMS (inspired by Sentinel's `fcms` plane) that serves **Xao's own `v1.0` documentation** directly from 100% Markdown (`XaoDocs/content/*.md`) through PHC's default-on `markdown-xml` (`comrak` CommonMark XML 1.0) and `xsl3` (`xee-xslt` `XSLTProcessor`) extensions — with zero Composer dependencies and `allow_network = false`.
 
