@@ -1,0 +1,9 @@
+{
+  "id": "atlas",
+  "name": "Atlas",
+  "tagline": "Three-column reference desk with persistent sidebar and sticky page outline",
+  "audience": "API and framework developers browsing across sections",
+  "structure": "3-column grid: left navigation sidebar, center article, right on-this-page outline",
+  "stylesheet": "atlas/page.xsl",
+  "css": "/assets/atlas.css"
+}

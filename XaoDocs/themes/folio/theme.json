@@ -1,0 +1,9 @@
+{
+  "id": "folio",
+  "name": "Folio",
+  "tagline": "Editorial journal spread with XPath-grouped numbered chapters and collapsible library",
+  "audience": "Architects and evaluators reading long-form conceptual chapters",
+  "structure": "Editorial cover header, collapsible library drawer, and sibling-grouped numbered chapter sections",
+  "stylesheet": "folio/page.xsl",
+  "css": "/assets/folio.css"
+}

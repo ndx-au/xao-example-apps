@@ -1,0 +1,9 @@
+{
+  "id": "handbook",
+  "name": "Handbook",
+  "tagline": "Single-column print-ready technical specification sheet with metadata ledger",
+  "audience": "Technical reviewers, auditors, and print/PDF export workflows",
+  "structure": "Single-column specification document with <dl> metadata ledger, numbered outline, and print stylesheet",
+  "stylesheet": "handbook/page.xsl",
+  "css": "/assets/handbook.css"
+}

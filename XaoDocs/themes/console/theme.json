@@ -1,0 +1,9 @@
+{
+  "id": "console",
+  "name": "Console",
+  "tagline": "Operations dashboard with telemetry strip and collapsible H2 module accordions",
+  "audience": "SREs, operators, and runtime engineers scanning sections quickly",
+  "structure": "Command header, telemetry bar, compact nav rail, and expandable <details> module accordions",
+  "stylesheet": "console/page.xsl",
+  "css": "/assets/console.css"
+}

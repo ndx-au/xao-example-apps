@@ -1,0 +1,9 @@
+{
+  "id": "reader",
+  "name": "Reader (A11y)",
+  "tagline": "WCAG AAA single-column linear reader with upfront summary, numbered TOC, and zero JS",
+  "audience": "Screen reader users, keyboard-only navigation, and low-vision / cognitive accessibility",
+  "structure": "Multi-landmark skip links, upfront document summary, inline numbered TOC, figure-wrapped code blocks, directory after article, zero JS",
+  "stylesheet": "reader/page.xsl",
+  "css": "/assets/reader.css"
+}
