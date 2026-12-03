@@ -16,7 +16,7 @@ use Xao\Xslt\Transformer;
 /**
  * Stateless, worker-mode-safe flat-file Markdown + XSLT 3.0 documentation CMS.
  *
- * Every request builds a unified <xao-docs> XML conglomeration document
+ * Each cache miss builds a unified <xao-docs> XML conglomeration document
  * (site metadata, theme registry, grouped navigation, page metadata, and
  * CommonMark XML 1.0 body) and transforms it via the active XSLT 3.0 theme.
  */
@@ -29,7 +29,8 @@ final class DocsApp
     public function __construct(
         ContentRepository $content,
         ThemeRegistry $themes,
-        Transformer $transformer
+        Transformer $transformer,
+        private ?PageCache $cache = null
     ) {
         $this->content = $content;
         $this->themes = $themes;
@@ -106,7 +107,15 @@ final class DocsApp
         }
 
         try {
-            $page = $this->content->getPage($slug);
+            $source = $this->content->resolvePagePath($slug);
+            if ($source !== null && $this->cache !== null) {
+                $key = implode("\n", [$source, $normalized, $activeTheme['id'], getenv('XAO_SITE_URL') ?: '']);
+                $cached = $this->cache->get($key);
+                if ($cached !== null) {
+                    return new Response(200, $wantsXml ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8', $cached);
+                }
+            }
+            $page = $source === null ? null : $this->content->getPage($slug);
         } catch (InvalidSlugException $e) {
             return $this->renderError($e->getHttpStatus(), $e->getErrorCode(), $e->getMessage(), $activeTheme);
         }
@@ -119,7 +128,9 @@ final class DocsApp
             $conglomeration = $this->buildDocument($page, $activeTheme, $normalized);
 
             if ($wantsXml) {
-                return new Response(200, 'application/xml; charset=utf-8', $conglomeration->toXml(true));
+                $xml = $conglomeration->toXml(true);
+                $this->cache?->put($key, $xml);
+                return new Response(200, 'application/xml; charset=utf-8', $xml);
             }
 
             $html = $this->transformer->transform($conglomeration, $activeTheme['stylesheet'], [
@@ -131,6 +142,7 @@ final class DocsApp
                 $html = "<!DOCTYPE html>\n" . $html;
             }
 
+            $this->cache?->put($key, $html);
             return new Response(200, 'text/html; charset=utf-8', $html);
         } catch (TransformException $e) {
             return new Response(

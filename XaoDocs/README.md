@@ -34,3 +34,9 @@ If `Xao` is checked out somewhere other than `../../Xao`, set `XAO_ROOT=/path/to
 ```
 
 This runs `phc check .`, `phc run tests/xaodocs_test.php`, and live HTTP smoke checks against `phc serve` in both `isolate` and `worker` modes across all 5 themes, `/xml/index`, static assets, security controls, and worker isolation.
+
+## Page cache
+
+XaoDocs caches successful document responses for 60 seconds. HTML and XML entries are separate. The key includes the resolved source path, normalized route, selected theme and official-site origin. A hit skips the content scan, Markdown parsing, XML assembly and XSLT. Each request still checks the theme, slug and source-file containment. Errors and health checks bypass storage.
+
+Set `XAODOCS_CACHE_TTL` to a lifetime in seconds, or `0` to disable caching. Content and stylesheet edits can take up to one TTL to appear. The default directory is `var/cache`, outside the public document root. For a read-only release, provision a private writable directory for the XaoDocs service, set `XAODOCS_CACHE_DIR` to its path and include that directory in `sandbox.allowed_roots`. An unwritable cache falls back to rendering each request. The application publishes entries by atomic rename so concurrent readers see complete responses.

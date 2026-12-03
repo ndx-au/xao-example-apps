@@ -70,12 +70,14 @@ run_mode_suite() {
         worker_count=1
     fi
 
-    sed -e "s/127\.0\.0\.1:8080/127.0.0.1:${HTTP_PORT}/" \
+    local cache_dir="$TMP_DIR/cache-$mode"
+    mkdir "$cache_dir"
+    sed -e "s|\"var/cache\"|\"$cache_dir\"|" -e "s/127\.0\.0\.1:8080/127.0.0.1:${HTTP_PORT}/" \
         -e "s/mode = \"isolate\"/mode = \"${mode}\"/" \
         -e "s/workers = [0-9]\+/workers = ${worker_count}/" \
         "$ROOT_DIR/phc.toml" > "$TMP_TOML"
 
-    "$PHC" serve "$TMP_TOML" >"$TMP_DIR/phc-${mode}.log" 2>&1 &
+    XAODOCS_CACHE_DIR="$cache_dir" XAODOCS_CACHE_TTL=60 "$PHC" serve "$TMP_TOML" >"$TMP_DIR/phc-${mode}.log" 2>&1 &
     PHC_PID=$!
 
     local ready=0
@@ -99,6 +101,17 @@ run_mode_suite() {
     grep -q '"app":"XaoDocs"' "$TMP_DIR/app-health.out" || fail "[${mode}] /health missing XaoDocs marker"
     grep -q '"xsl_native":true' "$TMP_DIR/app-health.out" || fail "[${mode}] /health missing xsl_native:true"
     grep -q '"markdown_xml":true' "$TMP_DIR/app-health.out" || fail "[${mode}] /health missing markdown_xml:true"
+
+    # Verify an actual cache hit and regeneration after expiry without timing thresholds.
+    curl -fsS "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/cold.xml"
+    local entries=("$cache_dir"/*.page)
+    [[ ${#entries[@]} -eq 1 && -f "${entries[0]}" ]] || fail "[$mode] expected one cached XML response"
+    printf '<!-- cache-hit-control -->' >> "${entries[0]}"
+    curl -fsS "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/warm.xml"
+    grep -q 'cache-hit-control' "$TMP_DIR/warm.xml" || fail "[$mode] expected cache hit"
+    touch -d '2 minutes ago' "${entries[0]}"
+    curl -fsS "$BASE_URL/xml/index?theme=reader" > "$TMP_DIR/refreshed.xml"
+    cmp "$TMP_DIR/cold.xml" "$TMP_DIR/refreshed.xml" || fail "[$mode] expired XML was not rebuilt"
 
     # 2. All 5 themes on /doc/getting-started
     for theme in atlas folio console reader handbook; do

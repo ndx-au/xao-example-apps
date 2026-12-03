@@ -136,11 +136,9 @@ final class ContentRepository
         return $page;
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function loadPageRecord(string $slug, bool $includeBody): ?array
+    public function resolvePagePath(string $slug): ?string
     {
+        SlugValidator::validate($slug);
         $candidate = $this->contentDir . DIRECTORY_SEPARATOR . $slug . '.md';
         $resolved = realpath($candidate);
         if ($resolved === false || !is_file($resolved)) {
@@ -157,6 +155,18 @@ final class ContentRepository
             );
         }
 
+        return $resolved;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function loadPageRecord(string $slug, bool $includeBody): ?array
+    {
+        $resolved = $this->resolvePagePath($slug);
+        if ($resolved === null) {
+            return null;
+        }
         $raw = file_get_contents($resolved);
         if ($raw === false) {
             throw new XaoException('Failed to read Markdown document.', 'CONTENT_READ_ERROR', ['slug' => $slug]);

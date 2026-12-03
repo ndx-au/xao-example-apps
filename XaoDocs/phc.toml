@@ -7,8 +7,8 @@ workers = 2
 queue = 16
 
 [sandbox]
-allowed_roots = ["public", "src", "content", "themes", "../../Xao/src"]
-env_allowlist = ["XAO_SITE_URL", "XAO_ROOT"]
+allowed_roots = ["public", "src", "content", "themes", "var/cache", "../../Xao/src"]
+env_allowlist = ["XAODOCS_CACHE_TTL", "XAODOCS_CACHE_DIR", "XAO_SITE_URL", "XAO_ROOT"]
 allow_network = false
 allow_file_databases = false
 
