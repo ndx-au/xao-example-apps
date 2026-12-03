@@ -5,7 +5,7 @@ A showcase of what is possible with **[Xao](https://github.com/ndx-au/Xao)** ([x
 ## Examples
 
 ### [`XaoDocs/`](XaoDocs/README.md) — Flat-File Markdown + Multi-Theme XSLT 3.0 CMS
-A flat-file documentation CMS (inspired by Sentinel's `fcms` plane) that serves Xao's own `v1.0` documentation from 100% Markdown (`XaoDocs/content/*.md`) through PHC's built-in `markdown-xml` (`comrak` CommonMark XML 1.0) and `xsl3` (`xee-xslt` `XSLTProcessor`) extensions — with zero Composer dependencies and `allow_network = false`.
+A flat-file documentation CMS (inspired by Sentinel's `fcms` plane) that serves **Xao's own `v1.0` documentation** directly from 100% Markdown (`XaoDocs/content/*.md`) through PHC's default-on `markdown-xml` (`comrak` CommonMark XML 1.0) and `xsl3` (`xee-xslt` `XSLTProcessor`) extensions — with zero Composer dependencies and `allow_network = false`.
 
 Showcases **five structurally and accessibility-distinct XSLT 3.0 themes** over a single inspectable `<xao-docs>` XML tree (`/xml/{slug}`):
 - **Atlas** (`?theme=atlas`) — 3-column reference desk
@@ -16,11 +16,24 @@ Showcases **five structurally and accessibility-distinct XSLT 3.0 themes** over 
 
 ## Quickstart
 
-Assuming `PHC`, `Xao`, and `xao-example-apps` are sibling directories:
+Assuming `PHC`, `Xao`, and `xao-example-apps` are sibling directories (set `XAO_ROOT=/path/to/Xao` and `PHC_BIN=/path/to/phc` if located elsewhere):
 
 ```bash
 cd XaoDocs
 ../../PHC/target/release/phc serve phc.toml
 ```
 
-Then open [http://127.0.0.1:8080/](http://127.0.0.1:8080/) (or switch themes with `?theme=atlas`, `?theme=folio`, `?theme=console`, `?theme=reader`, `?theme=handbook`, and inspect `/xml/index`).
+Then open `http://127.0.0.1:8080/` (switch themes with `?theme=atlas`, `?theme=folio`, `?theme=console`, `?theme=reader`, `?theme=handbook`, and inspect `/xml/index`).
+
+## Verification
+
+```bash
+cd XaoDocs
+./scripts/smoke-serve.sh
+```
+
+This runs `phc check`, `phc run tests/xaodocs_test.php`, and live `phc serve` HTTP smoke tests in both `isolate` and `worker` modes.
+
+## Contributing & Example App Conventions
+
+See [AGENTS.md](AGENTS.md) for architecture invariants, PHC `xee-xslt` authoring rules, security defaults, worker-mode bootstrap requirements, and verification standards for adding new example applications.
