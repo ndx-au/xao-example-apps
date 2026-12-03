@@ -7,6 +7,7 @@
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width,initial-scale=1"/>
         <title>Xao — XML Application Objects for PHP</title>
+        <link rel="canonical" href="https://xao.ndx.au/"/>
         <link rel="stylesheet" href="/assets/site.css"/>
       </head>
       <body>

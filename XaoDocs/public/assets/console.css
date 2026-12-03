@@ -188,6 +188,7 @@ blockquote { margin: 1rem 0; padding: 0.6rem 1rem; border-left: 3px solid var(--
   margin-top: 1.5rem;
 }
 .page-neighbors a {
+  overflow-wrap: anywhere;
   display: block;
   padding: 0.8rem 1rem;
   background: var(--panel);
@@ -209,5 +210,5 @@ blockquote { margin: 1rem 0; padding: 0.6rem 1rem; border-left: 3px solid var(--
 }
 
 @media (max-width: 800px) {
-  .console-grid { grid-template-columns: 1fr; }
+  .console-grid { grid-template-columns: minmax(0, 1fr); }
 }
