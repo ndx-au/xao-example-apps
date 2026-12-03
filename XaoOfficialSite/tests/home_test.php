@@ -21,4 +21,12 @@ foreach (['/missing' => 404, '/%2e%2e/private' => 403] as $path => $status) {
 if ($app->handle('POST', '/')->getStatus() !== 405) {
     throw new RuntimeException('Home must reject writes.');
 }
+$inspection = $app->handle('GET', '/xml/example');
+$xml = new DOMDocument();
+if (!$xml->loadXML($inspection->getBody()) || $xml->getElementsByTagNameNS('http://commonmark.org/xml/1.0', 'strong')->length !== 1) {
+    throw new RuntimeException('Missing namespaced emphasis in the public example.');
+}
+if ($app->handle('GET', '/', ['theme' => ['atlas']])->getStatus() !== 400) {
+    throw new RuntimeException('A reading view must be a supported name.');
+}
 echo "home_test: ok\n";

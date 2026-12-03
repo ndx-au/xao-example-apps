@@ -19,10 +19,25 @@ final class SiteApp
         if (str_contains($path, "\0") || str_contains($path, '\\') || in_array('..', explode('/', $path), true)) {
             return new Response(403, 'text/plain', "Forbidden\n");
         }
-        if ($path !== '/') {
+        if ($path !== '/' && $path !== '/xml/example') {
             return new Response(404, 'text/plain', "Page not found\n");
         }
         $base = dirname(__DIR__);
+        $view = $query['theme'] ?? 'atlas';
+        $views = ['atlas', 'folio', 'console', 'reader', 'handbook'];
+        if (!in_array($view, $views, true)) {
+            return new Response(400, 'text/plain', "Unknown reading view\n");
+        }
+
+        $source = file_get_contents($base . '/content/example.md');
+        $parsed = new DomDoc(phc_markdown_to_dom($source, ['unsafe_html' => false]));
+        $example = new DomDoc('example');
+        $example->ndAppendToRoot('markdown', $source);
+        $example->ndImportNode($parsed->getRoot());
+        if ($path === '/xml/example') {
+            return new Response(200, 'application/xml; charset=utf-8', $example->toXml());
+        }
+
         $docs = getenv('XAO_DOCS_URL') ?: 'https://docs.xao.ndx.au';
         if (!preg_match('~^https?://[a-zA-Z0-9.-]+(:[0-9]+)?/?$~D', $docs)) {
             return new Response(500, 'text/plain', "Invalid documentation origin\n");
@@ -36,6 +51,12 @@ final class SiteApp
         $markdown = file_get_contents($base . '/content/home.md');
         $intro = new DomDoc(phc_markdown_to_dom($markdown, ['unsafe_html' => false]));
         $doc->ndImportNode($intro->getRoot());
+        $doc->ndImportNode($example->getRoot());
+        $doc->ndAppendToRoot('example-xml', $parsed->toXml());
+        $reading = $doc->ndAppendToRoot('reading', null, ['current' => $view]);
+        foreach ($views as $id) {
+            $doc->ndAppendToNode($reading, 'view', ucfirst($id), ['id' => $id]);
+        }
         $html = Transformer::createDefault($base . '/themes')->transform($doc, 'home.xsl');
         return new Response(200, 'text/html; charset=utf-8', $html);
     }
