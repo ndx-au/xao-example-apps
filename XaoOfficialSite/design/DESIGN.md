@@ -1,46 +1,101 @@
-## Brand & Style
+---
+colors:
+  background: "#08090a"
+  surface: "#08090a"
+  accent: "#f2e618"
+  secondaryAccent: "#0838cb"
+  textPrimary: "#f8f8f8"
+  textAccent: "#1ee2ea"
+  border: "#2e5960"
+  fastextRed: "#f72a28"
+  fastextGreen: "#39ed2a"
+  fastextBlue: "#0838cb"
+  fastextMagenta: "#eb5cff"
+typography:
+  display: "Jersey 10"
+  subhead: "Barlow Condensed"
+  body: "JetBrains Mono"
+  mono: "JetBrains Mono"
+  teletextAlt: "VT323"
+rounded:
+  none: "0px"
+spacing:
+  shellMax: "1376px"
+  firstScreenMin: "768px"
+  gutter: "16px"
+components:
+  - masthead
+  - teletext-nav-bar
+  - hero-display
+  - reveal-ticket
+  - pipeline-row
+  - live-example-triad
+  - fastext-bar
+  - architecture-notes
+  - teletext-feature-callout
+  - teletext-footer
+---
 
-This design system is built for an editorial, JavaScript-free open-source developer documentation site and project home. The target audience consists of systems programmers, XML/XSLT architects, and backend engineers who value clarity, precision, and zero-bloat performance. The emotional response should be one of quiet authority, intellectual rigor, and effortless readability—reminiscent of classic technical monographs and printed reference manuals.
+# XaoOfficialSite Design System — Broadcast Teletext Service
 
-The aesthetic is rooted in **Editorial Minimalism**:
-- **Generous Whitespace & Narrow Measure:** Content is constrained to an optimal reading width to reduce eye strain and emphasize typographic rhythm.
-- **Zero Decorative Bloat:** No gradients, no drop shadows, noJavaScript-dependent animations, and no ornamental chrome. Every visual element serves a structural or navigational purpose.
-- **Paper-and-Ink Contrast:** Warm off-white paper paired with deep charcoal ink creates a tactile, high-contrast reading experience that feels timeless and authoritative.
+## Overview
 
-## Layout & Spacing
+`XaoOfficialSite` uses a **Broadcast Teletext Service** visual language (`seed:ebb26796bebb9ffe`): crisp 40x24 broadcast grid discipline on a true black CRT phosphorescent ground (`#08090a`), high-contrast Teletext phosphor primaries (`#f2e618` yellow, `#1ee2ea` cyan, `#0838cb` broadcast blue, `#f72a28` red, `#39ed2a` green), zero-JS server-rendered XSLT 3.0 structural views, and zero rounded corners (`0px`).
 
-The layout uses a **Fixed Single-Column Reading Grid** centered within the viewport, optimized for long-form technical comprehension without visual distractions.
+All homepage copy is authored in [`XaoOfficialSite/content/home.md`](../content/home.md) (YAML frontmatter + Markdown sections), ingested into `Xao\DomDoc` via `HomeDocument`, and transformed exclusively by [`XaoOfficialSite/themes/home.xsl`](../themes/home.xsl).
 
-- **Reading Measure:** The primary content container is constrained to a maximum width of `760px` (within the 720px–800px target), ensuring an optimal 65–75 characters per line.
-- **Vertical Rhythm:** Generous vertical spacing (`space-lg` and `space-xl`) separates major documentation sections, while tighter spacing (`space-xs` and `space-sm`) groups related metadata, code captions, and list items.
-- **Responsive Adaptation:**
-  - **Mobile (`< 640px`):** Outer canvas margins (`margin`) remain `1.5rem` (24px) to prevent text from touching screen edges. Multi-column metadata or footer rows stack vertically with `space-md` gaps.
-  - **Tablet & Desktop (`>= 640px`):** The `760px` container centers automatically with generous, balanced whitespace on either side. Horizontal navigation and inline metadata align cleanly along the baseline.
+## Colors
+
+- **Ground & Surface (`#08090a`):** Deep CRT black with subtle `bg-lattice.png` grid texture and CSS `::after` scanlines (`pointer-events: none`).
+- **Phosphor Yellow (`#f2e618`):** Hero display headline, pipeline step numerals/titles, primary CTA (`GET STARTED >`), and inverse feature callout (`WHY ONE INSPECTABLE XML TREE`).
+- **Phosphor Cyan (`#1ee2ea` / `#35c9d5`):** Page index indicator (`P100 INDEX`), section headers (`P200 PIPELINE`, `P300 INSIDE A WORKING PAGE`, `P400 ARCHITECTURE & NOTES`), column labels, pipeline arrows (`-->>`), and XML tag syntax highlighting.
+- **Broadcast Blue (`#0838cb`):** Masthead navigation bar, footer band, and `HANDBOOK` Fastext key.
+- **Fastext Key Primaries:** Red (`#f72a28` — `ATLAS` & `REVEAL / XML` ticket border `#bf3938`), Green (`#39ed2a` — `FOLIO` & `200 OK` status badge), Yellow (`#f2e618` — `CONSOLE`), Cyan (`#1ee2ea` — `READER`), Blue (`#0838cb` — `HANDBOOK`, label `#eb5cff` magenta).
+- **Published Result Paper (`#f8f8f8` / `#ffffff`):** High-contrast light specimen inset inside the `PUBLISHED RESULT` cell so rendered CommonMark HTML stands out unmistakably from raw Markdown and XML.
+- **Hairline Rules (`#2e5960`):** 1px–2px structural borders separating pipeline bands, specimen columns, and table/accordion cells.
+
+## Typography
+
+All fonts are self-hosted in `XaoOfficialSite/public/assets/fonts/` (`allow_network = false`):
+
+- **Display (`Jersey 10`, `400`):** Pixel-bitmap lettering for `.r-hero-headline` and pipeline numerals (`01`, `02`, `03`), paired with `font-variant-ligatures: none`.
+- **Condensed Subheadings (`Barlow Condensed`, `700`):** Uppercase section titles, Fastext key labels, and pipeline step headings.
+- **Body & Code (`JetBrains Mono`, `400` / `700`):** Monospace prose, navigation links, Markdown source, tokenized XML display (`pre.xml-tokens`), and technical copy with `font-variant-ligatures: none`.
+- **Fallback / Teletext Alt (`Freeman`, `News Cycle`, `VT323`):** Bundled locally for crisp tabular/teletext accents where needed.
+
+## Layout
+
+- **Shell:** `.teletext-shell` (`max-width: 1376px`, centered, `1px` cyan-dim frame) divided into `.teletext-first-screen` (`min-height: 768px` at desktop) and below-the-fold `P400 ARCHITECTURE & NOTES`.
+- **First Screen:**
+  1. **Masthead:** `XAO` pixel-mosaic plate (`public/assets/plates/xao-logo.png`, `616x236`) + right-aligned status (`P100 INDEX · PHP / PHC + XSLT 3.0`) + full-width `#0838cb` nav bar (`GET STARTED`, `READ THE DOCS`, `SOURCE`, `XML / XSLT ENGINE`).
+  2. **Hero Band:** Left 2-line display thesis (`FROM MARKDOWN TO A PAGE YOU CAN INSPECT.`); right stacked `REVEAL / XML` ticket (`/xml/example`) + `GET STARTED >` primary CTA.
+  3. **P200 Pipeline:** 3-step horizontal flow (`01 AGGREGATE`, `02 ASSEMBLE`, `03 TRANSFORM`) joined by centered `-->>` arrows.
+  4. **P300 Inside a Working Page:** Structural XSLT view switcher target controlled by `?theme={atlas|folio|console|reader|handbook}` (`atlas`: 3-column `<dl>`; `folio`: asymmetric `<article>` + `<aside>`; `console`: stacked `<details>` accordions; `reader`: lead specimen + 2-up `<figure>` grid; `handbook`: semantic `<table>`).
+  5. **Fastext Bar:** 5 equal-width colored keys (`ATLAS`, `FOLIO`, `CONSOLE`, `READER`, `HANDBOOK`) with `aria-current="true"` underline/indicator on the active view.
+- **Responsive (`<= 900px` / `375px–390px`):** Stacks masthead, hero, pipeline steps, and specimen columns vertically; Fastext bar wraps into a 2x2 + full-width `HANDBOOK` grid with zero horizontal overflow.
 
 ## Elevation & Depth
 
-This design system rejects drop shadows, blurs, and artificial 3D depth in favor of **Low-Contrast Outlines** and flat, paper-like layering.
+- Flat broadcast CRT plane (`box-shadow: none`).
+- Depth is communicated strictly via high-contrast value polarity (`#08090a` vs `#f2e618` / `#0838cb` / `#f8f8f8`), `1px–2px` `#2e5960` / `#bf3938` / `#f2e618` borders, and subtle CRT scanlines.
 
-- **Hairline Borders:** Structural separation—such as between the header and body, around code blocks, or between table rows—is achieved exclusively using `1px solid #E2E0D8` hairline borders.
-- **Subtle Surface Shifts:** When a container requires slight differentiation from the `#FAF9F6` paper background (such as `<pre>` code blocks or callout boxes), use a minimal tonal shift (e.g., `#F3F1EC`) paired with a `1px solid #E2E0D8` border.
-- **Focus States:** Keyboard focus is indicated by a crisp `2px solid #1E3A8A` outline with a `2px` offset, ensuring immediate accessibility without JavaScript.
+## Shapes
+
+- Strict `0px` border radius everywhere (`border-radius: 0`), reinforcing Teletext cell geometry.
 
 ## Components
 
-All components are designed to function natively with semantic HTML and CSS—requiring zero JavaScript.
+- **Masthead & Nav Bar:** `.masthead`, `.r-xao-logo`, `.status-cell`, `.nav-bar`, `.nav-links`, `.nav-primary`, `.nav-secondary`.
+- **Hero & Reveal Ticket:** `.hero-band`, `.r-hero-headline`, `.reveal-ticket`, `.r-cta-primary` / `.nav-primary`.
+- **Pipeline Row:** `.pipeline-band`, `.pipeline-steps`, `.pipeline-step`, `.pipeline-arrow`.
+- **Live Example Triad (`P300`):** `.example-band`, `dl.atlas-example`, `article.folio-example`, `div.console-example`, `div.reader-example`, `table.handbook-example`, `pre.xml-tokens` (lossless `<token xml:space="preserve">` spans), `.result-frame` + `.published`.
+- **Fastext Bar:** `.views` with `a[href="/?theme=...#example"]` and `[aria-current="true"]`.
+- **P400 Architecture & Notes:** 2-column `.notes-grid` (`XML APPLICATION OBJECTS` + `HOW XAO BUILDS A PAGE`), followed by full-width inverse yellow `.extra-section` (`WHY ONE INSPECTABLE XML TREE`) and `#0838cb` `.site-footer`.
 
-- **Buttons & Action Links:**
-  - Primary actions use `#1E3A8A` background with `#FAF9F6` text, `0.25rem` border radius, and `space-sm` vertical / `space-md` horizontal padding.
-  - Secondary actions use a transparent background, `1px solid #E2E0D8` border, and `#141413` text, shifting border color to `#1E3A8A` on hover.
-- **Code Blocks & Inline Code:**
-  - Inline XML/XSLT/PHC terms use `JetBrains Mono` at `0.9em`, subtle `#F3F1EC` background, `0.25rem` radius, and `0.15rem 0.35rem` padding.
-  - Multi-line `<pre>` blocks use `#F3F1EC` background, `1px solid #E2E0D8` border, `0.25rem` radius, `space-md` padding, and horizontal scroll (`overflow-x: auto`) on narrow viewports.
-- **Callout & Note Cards:**
-  - Flat containers with `#F3F1EC` background, `1px solid #E2E0D8` border, and a `3px` left accent border (`#1E3A8A` for technical notes, `#B45309` for warnings/deprecations).
-- **Chips & Version Tags:**
-  - Compact `label-sm` monospace badges with `1px solid #E2E0D8` border, `#52524E` text, and `0.25rem` radius.
-- **Lists & Tables:**
-  - Unordered and ordered lists use generous `space-sm` vertical gaps between items.
-  - Tables use full-width layout with `1px solid #E2E0D8` horizontal row dividers, `space-sm` cell padding, and `label-md` uppercase headers.
-- **Input Fields, Checkboxes & Radio Buttons:**
-  - Native HTML inputs styled with `1px solid #E2E0D8` borders, `#FAF9F6` background, `0.25rem` radius, and `accent-color: #1E3A8A` for checkboxes and radios.
+## Do's and Don'ts
+
+- **Do** edit all homepage text, labels, pipeline steps, and footer copy in `XaoOfficialSite/content/home.md`.
+- **Do** keep `HomeDocument` + `home.xsl` 100% functional without JavaScript and preserve `xml:space="preserve"` on `<token>` nodes in `SiteApp::appendXmlTokens()`.
+- **Do** maintain visible keyboard focus outlines (`outline-style` + `outline-width > 0`) on all interactive links and `<summary>` elements.
+- **Don't** add client-side `<script>` tags, external font/CDN URLs (`allow_network = false`), or rounded corners.
+- **Don't** hardcode user-facing homepage copy in `themes/home.xsl` or concatenate HTML in PHP.

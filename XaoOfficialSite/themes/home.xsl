@@ -2,96 +2,299 @@
     xmlns:cm="http://commonmark.org/xml/1.0" exclude-result-prefixes="cm" expand-text="yes">
   <xsl:output method="html" html-version="5"/>
   <xsl:template match="/official">
-    <html lang="en">
+    <html lang="en" data-theme="{reading/@current}">
       <head>
         <meta charset="utf-8"/>
         <meta name="viewport" content="width=device-width,initial-scale=1"/>
-        <title>Xao — XML Application Objects for PHP</title>
-        <link rel="canonical" href="https://xao.ndx.au/"/>
+        <title>{page-meta/title}</title>
+        <link rel="canonical" href="{page-meta/canonical}"/>
         <link rel="stylesheet" href="/assets/site.css"/>
       </head>
       <body>
-        <a class="skip" href="#main">Skip to content</a>
-        <header><div class="wrap mast">
-          <a class="brand" href="/" aria-label="Xao home">Xao</a>
-          <nav aria-label="Project"><a href="{links/@start}">Get started</a><a href="{links/@docs}">Read the docs</a><a href="{links/@source}">Source</a></nav>
-        </div></header>
-        <main id="main" class="wrap">
-          <section class="intro" aria-labelledby="headline">
-            <p class="meta"><b>XML Application Objects</b> PHP / PHC + XSLT 3.0</p>
-            <h1 id="headline">From Markdown to a page you can inspect.</h1>
-            <p class="lede"><xsl:value-of select="cm:document/cm:paragraph"/></p>
-            <div class="actions"><a class="primary" href="{links/@start}">Get started <span aria-hidden="true">→</span></a><a href="{links/@docs}">Read the docs</a></div>
-          </section>
-          <section aria-labelledby="pipeline" class="pipeline">
-            <h2 id="pipeline">How Xao builds a page</h2>
-            <ol>
-              <li><h3>Aggregate</h3><p>Read Markdown and bring structured sources into PHP on PHC.</p><code>content.md</code></li>
-              <li><h3>Assemble</h3><p>Import the source nodes into one inspectable XML document.</p><code>Xao\DomDoc</code></li>
-              <li><h3>Transform</h3><p>Apply an XSLT stylesheet to turn that tree into accessible HTML.</p><code>page.xsl → HTML</code></li>
-            </ol>
-          </section>
-          <section class="example" id="example" aria-labelledby="example-title">
-            <h2 id="example-title">Inside a working page</h2>
-            <nav aria-label="Reading view" class="views">
-              <span>Reading view</span>
-              <xsl:for-each select="reading/view">
-                <a href="/?theme={@id}#example">
-                  <xsl:if test="@id = ../@current"><xsl:attribute name="aria-current">true</xsl:attribute></xsl:if>
-                  <xsl:value-of select="."/>
+        <a class="skip" href="#main">{page-meta/skip_label}</a>
+        <div class="teletext-shell">
+          <div class="teletext-first-screen">
+            <header class="masthead">
+              <a class="brand r-xao-logo" href="/" aria-label="{page-meta/brand}">
+                <img src="/assets/plates/xao-logo.png" alt="{page-meta/brand}" width="616" height="236"/>
+              </a>
+              <div class="status-cell r-status-meta">
+                <span class="page-code">{page-meta/page_code}</span>
+                <span class="sep" aria-hidden="true"> · </span>
+                <span class="runtime-badge">{page-meta/runtime_badge}</span>
+              </div>
+              <nav class="nav-bar r-nav-bar" aria-label="{page-meta/nav_project_label}">
+                <div class="nav-links r-nav-links">
+                  <a class="nav-primary" href="{links/@start}">{page-meta/nav_start_label}</a>
+                  <a class="nav-primary" href="{links/@docs}">{page-meta/nav_docs_label}</a>
+                  <a class="nav-secondary" href="{links/@source}">{page-meta/nav_source_label}</a>
+                </div>
+                <span class="nav-engine r-nav-engine">{page-meta/engine_badge}</span>
+              </nav>
+            </header>
+
+            <main id="main">
+              <section class="hero-band" aria-labelledby="headline">
+                <h1 id="headline" class="r-hero-headline">{hero/headline}</h1>
+                <a class="reveal-ticket r-reveal-ticket" href="/xml/example">
+                  <span class="reveal-copy">
+                    <span class="reveal-title">{page-meta/reveal_label}</span>
+                    <span class="reveal-path">{page-meta/reveal_path_label}</span>
+                  </span>
+                  <svg class="reveal-icon" viewBox="0 0 32 38" width="32" height="38" aria-hidden="true">
+                    <path d="M2 2h18l10 10v24H2z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M20 2v10h10" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                    <path d="M11 21l-4 4 4 4M21 21l4 4-4 4M17 19l-2 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/>
+                  </svg>
                 </a>
-              </xsl:for-each>
-            </nav>
-            <xsl:apply-templates select="example"/>
-            <a href="/xml/example">Inspect the example XML</a>
+                <a class="primary-cta r-primary-cta" href="{links/@start}">
+                  <span>{page-meta/cta_primary_label}</span>
+                  <span aria-hidden="true">&gt;</span>
+                </a>
+              </section>
+
+              <section aria-labelledby="pipeline" class="pipeline r-pipeline-section">
+                <h2 id="pipeline" class="band-heading r-pipeline-heading">{page-meta/pipeline_code}</h2>
+                <ol class="pipeline-steps">
+                  <xsl:for-each select="pipeline/step">
+                    <li class="pipeline-step r-pipeline-step-{position()}">
+                      <span class="step-main">
+                        <span class="step-num">{@number}</span>
+                        <span class="step-body">
+                          <span class="step-title">{@title}</span>
+                          <code class="step-code">{@artifact}</code>
+                        </span>
+                      </span>
+                      <xsl:if test="position() &lt; last()">
+                        <span class="pipeline-arrow r-pipeline-arrow-{position()}" aria-hidden="true">--&gt;&gt;</span>
+                      </xsl:if>
+                    </li>
+                  </xsl:for-each>
+                </ol>
+              </section>
+
+              <section class="example" id="example" aria-labelledby="example-title">
+                <h2 id="example-title" class="band-heading r-example-heading">{page-meta/example_code}</h2>
+                <xsl:apply-templates select="example"/>
+              </section>
+
+              <nav aria-label="{page-meta/reading_view_label}" class="views fastext-bar">
+                <xsl:for-each select="reading/view">
+                  <a href="/?theme={@id}#example" class="fastext-key fastext-{@id} r-fastext-{@id}">
+                    <xsl:if test="@id = ../@current">
+                      <xsl:attribute name="aria-current">true</xsl:attribute>
+                    </xsl:if>
+                    <xsl:value-of select="."/>
+                  </a>
+                </xsl:for-each>
+              </nav>
+            </main>
+          </div>
+
+          <section class="overview-band" aria-labelledby="overview-heading">
+            <h2 id="overview-heading" class="band-heading overview-heading">{page-meta/overview_code}</h2>
+            <div class="overview-grid">
+              <div class="overview-lede">
+                <h3>{page-meta/brand_full}</h3>
+                <div class="lede-copy">
+                  <xsl:apply-templates select="hero/cm:paragraph"/>
+                </div>
+                <div class="overview-actions">
+                  <a class="teletext-btn teletext-btn-primary" href="{links/@start}">{page-meta/cta_primary_label} &gt;</a>
+                  <a class="teletext-btn" href="{links/@docs}">{page-meta/cta_secondary_label}</a>
+                  <a class="teletext-btn teletext-btn-xml" href="/xml/example">{page-meta/inspect_link_label}</a>
+                </div>
+              </div>
+
+              <div class="overview-steps">
+                <h3>{page-meta/pipeline_title}</h3>
+                <ol class="overview-step-list">
+                  <xsl:for-each select="pipeline/step">
+                    <li>
+                      <div class="ov-step-head">
+                        <span class="ov-num">{@number}</span>
+                        <strong>{@title}</strong>
+                        <code>{@artifact}</code>
+                      </div>
+                      <xsl:apply-templates select="cm:paragraph | cm:list"/>
+                    </li>
+                  </xsl:for-each>
+                </ol>
+              </div>
+            </div>
+
+            <xsl:if test="extra-sections/section">
+              <div class="extra-sections">
+                <xsl:for-each select="extra-sections/section">
+                  <article class="extra-section">
+                    <h3>{@title}</h3>
+                    <xsl:apply-templates select="cm:*"/>
+                  </article>
+                </xsl:for-each>
+              </div>
+            </xsl:if>
           </section>
-        </main>
-        <footer><div class="wrap">Xao · XML Application Objects</div></footer>
+
+          <footer class="teletext-footer">
+            <span class="footer-brand">{page-meta/footer_copy}</span>
+            <nav class="footer-nav" aria-label="{page-meta/nav_footer_label}">
+              <a href="/">{page-meta/brand}</a>
+              <a href="{links/@start}">{page-meta/nav_start_label}</a>
+              <a href="{links/@docs}">{page-meta/nav_docs_label}</a>
+              <a href="{links/@source}">{page-meta/nav_source_label}</a>
+              <a href="/xml/example">{page-meta/reveal_path_label}</a>
+            </nav>
+          </footer>
+        </div>
       </body>
     </html>
   </xsl:template>
+
   <xsl:template match="example">
+    <xsl:variable name="mdLabel" select="../page-meta/example_markdown_label"/>
+    <xsl:variable name="xmlLabel" select="../page-meta/example_xml_label"/>
+    <xsl:variable name="resLabel" select="../page-meta/example_result_label"/>
+    <xsl:variable name="statusLabel" select="../page-meta/example_status_label"/>
+    <xsl:variable name="specimenTag" select="../page-meta/example_specimen_tag"/>
+    <xsl:variable name="tableCaption" select="../page-meta/example_table_caption"/>
     <xsl:choose>
       <xsl:when test="../reading/@current = 'folio'">
         <article class="folio-example">
-          <h3>Published result</h3><xsl:apply-templates select="cm:document"/>
-          <aside><h3>Manuscript</h3><xsl:apply-templates select="markdown" mode="code-block"/>
-            <h3>Imported XML</h3><xsl:apply-templates select="../example-xml" mode="code-block"/></aside>
+          <div class="folio-lead">
+            <h3>{$resLabel}</h3>
+            <div class="result-frame">
+              <div class="result-bar">
+                <svg class="doc-icon" viewBox="0 0 18 22" width="16" height="20" aria-hidden="true">
+                  <path d="M2 2h9l5 5v13H2z" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M11 2v5h5" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span class="status-pill">{$statusLabel}</span>
+              </div>
+              <xsl:apply-templates select="cm:document"/>
+            </div>
+          </div>
+          <aside class="folio-aside">
+            <h3>{$mdLabel}</h3>
+            <xsl:apply-templates select="markdown" mode="code-block"/>
+            <h3>{$xmlLabel}</h3>
+            <xsl:apply-templates select="." mode="xml-display"/>
+          </aside>
         </article>
       </xsl:when>
       <xsl:when test="../reading/@current = 'console'">
         <div class="console-example">
-          <details open="open"><summary>Markdown input</summary><xsl:apply-templates select="markdown" mode="code-block"/></details>
-          <details open="open"><summary>Imported XML</summary><xsl:apply-templates select="../example-xml" mode="code-block"/></details>
-          <details open="open"><summary>Published result</summary><xsl:apply-templates select="cm:document"/></details>
+          <details open="open">
+            <summary>{$mdLabel}</summary>
+            <xsl:apply-templates select="markdown" mode="code-block"/>
+          </details>
+          <details open="open">
+            <summary>{$xmlLabel}</summary>
+            <xsl:apply-templates select="." mode="xml-display"/>
+          </details>
+          <details open="open">
+            <summary>{$resLabel}</summary>
+            <div class="result-frame">
+              <div class="result-bar">
+                <span class="status-pill">{$statusLabel}</span>
+              </div>
+              <xsl:apply-templates select="cm:document"/>
+            </div>
+          </details>
         </div>
       </xsl:when>
       <xsl:when test="../reading/@current = 'reader'">
         <div class="reader-example">
-          <h3>Published result</h3><xsl:apply-templates select="cm:document"/>
-          <figure><figcaption>Markdown source</figcaption><xsl:apply-templates select="markdown" mode="code-block"/></figure>
-          <figure><figcaption>Imported XML</figcaption><xsl:apply-templates select="../example-xml" mode="code-block"/></figure>
+          <div class="reader-lead">
+            <h3>{$resLabel}</h3>
+            <div class="result-frame">
+              <div class="result-bar">
+                <span class="status-pill">{$statusLabel}</span>
+              </div>
+              <xsl:apply-templates select="cm:document"/>
+            </div>
+          </div>
+          <figure>
+            <figcaption>{$mdLabel}</figcaption>
+            <xsl:apply-templates select="markdown" mode="code-block"/>
+          </figure>
+          <figure>
+            <figcaption>{$xmlLabel}</figcaption>
+            <xsl:apply-templates select="." mode="xml-display"/>
+          </figure>
         </div>
       </xsl:when>
       <xsl:when test="../reading/@current = 'handbook'">
         <table class="handbook-example">
-          <caption>Page transformation</caption>
+          <caption>{$tableCaption}</caption>
           <tbody>
-            <tr><th scope="row">Markdown</th><td><xsl:apply-templates select="markdown" mode="code-block"/></td></tr>
-            <tr><th scope="row">Imported XML</th><td><xsl:apply-templates select="../example-xml" mode="code-block"/></td></tr>
-            <tr><th scope="row">Published result</th><td><xsl:apply-templates select="cm:document"/></td></tr>
+            <tr>
+              <th scope="row">{$mdLabel}</th>
+              <td><xsl:apply-templates select="markdown" mode="code-block"/></td>
+            </tr>
+            <tr>
+              <th scope="row">{$xmlLabel}</th>
+              <td><xsl:apply-templates select="." mode="xml-display"/></td>
+            </tr>
+            <tr>
+              <th scope="row">{$resLabel}</th>
+              <td>
+                <div class="result-frame">
+                  <div class="result-bar">
+                    <span class="status-pill">{$statusLabel}</span>
+                  </div>
+                  <xsl:apply-templates select="cm:document"/>
+                </div>
+              </td>
+            </tr>
           </tbody>
         </table>
       </xsl:when>
       <xsl:otherwise>
         <dl class="atlas-example">
-          <dt>Markdown source</dt><dd><xsl:apply-templates select="markdown" mode="code-block"/></dd>
-          <dt>Imported XML</dt><dd><xsl:apply-templates select="../example-xml" mode="code-block"/></dd>
-          <dt>Published result</dt><dd><xsl:apply-templates select="cm:document"/></dd>
+          <div class="atlas-col r-example-markdown">
+            <dt>{$mdLabel}</dt>
+            <dd>
+              <xsl:if test="string-length($specimenTag) &gt; 0">
+                <p class="specimen-tag" aria-hidden="true">{$specimenTag}</p>
+              </xsl:if>
+              <xsl:apply-templates select="markdown" mode="code-block"/>
+            </dd>
+          </div>
+          <div class="atlas-col r-example-xml">
+            <dt>{$xmlLabel}</dt>
+            <dd><xsl:apply-templates select="." mode="xml-display"/></dd>
+          </div>
+          <div class="atlas-col r-example-result">
+            <dt>{$resLabel}</dt>
+            <dd>
+              <div class="result-frame">
+                <div class="result-bar">
+                  <svg class="doc-icon" viewBox="0 0 18 22" width="16" height="20" aria-hidden="true">
+                    <path d="M2 2h9l5 5v13H2z" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M11 2v5h5" fill="none" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  <span class="status-pill">{$statusLabel}</span>
+                </div>
+                <xsl:apply-templates select="cm:document"/>
+              </div>
+            </dd>
+          </div>
         </dl>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
+
+  <xsl:template match="example" mode="xml-display">
+    <xsl:choose>
+      <xsl:when test="../example-xml-tokens/token">
+        <pre class="xml-tokens"><code><xsl:for-each select="../example-xml-tokens/token"><span class="xml-{@kind} xml-lvl-{@level}" data-break="{@break}"><xsl:value-of select="."/></span></xsl:for-each></code></pre>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:apply-templates select="../example-xml" mode="code-block"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+
   <xsl:template match="*" mode="code-block"><pre><code><xsl:value-of select="."/></code></pre></xsl:template>
   <xsl:template match="cm:document"><div class="published"><xsl:apply-templates/></div></xsl:template>
   <xsl:template match="cm:paragraph"><p><xsl:apply-templates/></p></xsl:template>
@@ -99,6 +302,14 @@
   <xsl:template match="cm:emph"><em><xsl:apply-templates/></em></xsl:template>
   <xsl:template match="cm:code"><code><xsl:value-of select="."/></code></xsl:template>
   <xsl:template match="cm:text"><xsl:value-of select="."/></xsl:template>
+  <xsl:template match="cm:link"><a href="{@destination}"><xsl:apply-templates/></a></xsl:template>
+  <xsl:template match="cm:list">
+    <xsl:choose>
+      <xsl:when test="@type = 'ordered'"><ol><xsl:apply-templates/></ol></xsl:when>
+      <xsl:otherwise><ul><xsl:apply-templates/></ul></xsl:otherwise>
+    </xsl:choose>
+  </xsl:template>
+  <xsl:template match="cm:item"><li><xsl:apply-templates/></li></xsl:template>
   <xsl:template match="cm:html_block"/>
   <xsl:template match="cm:html_inline"/>
 </xsl:stylesheet>

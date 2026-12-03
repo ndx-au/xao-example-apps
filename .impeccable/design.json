@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 2,
+  "name": "XaoOfficialSite — Broadcast Teletext Service",
+  "seed": "ebb26796bebb9ffe",
+  "world": "broadcast-programming-teletext-service",
+  "artifact": "XaoOfficialSite/themes/home.xsl",
+  "stylesheet": "XaoOfficialSite/public/assets/site.css",
+  "contentSource": "XaoOfficialSite/content/home.md",
+  "colors": {
+    "ground": "#08090a",
+    "surface": "#08090a",
+    "yellow": "#f2e618",
+    "blue": "#0838cb",
+    "cyan": "#1ee2ea",
+    "cyanDim": "#35c9d5",
+    "rule": "#2e5960",
+    "white": "#f8f8f8",
+    "red": "#f72a28",
+    "redBorder": "#bf3938",
+    "green": "#39ed2a",
+    "magenta": "#eb5cff"
+  },
+  "typography": {
+    "display": "Jersey 10",
+    "subhead": "Barlow Condensed",
+    "body": "JetBrains Mono",
+    "mono": "JetBrains Mono",
+    "teletextAlt": "VT323",
+    "ligatures": "none"
+  },
+  "radius": "0px",
+  "layout": {
+    "maxWidth": "1376px",
+    "firstScreenMinHeight": "768px",
+    "mobileBreakpoint": "900px",
+    "zeroJs": true
+  },
+  "plates": [
+    "XaoOfficialSite/public/assets/plates/xao-logo.png",
+    "XaoOfficialSite/public/assets/plates/bg-lattice.png"
+  ],
+  "views": ["atlas", "folio", "console", "reader", "handbook"]
+}
