@@ -59,7 +59,7 @@ async function qualify(browser, width) {
         assert.equal((await page.locator('.views [aria-current]').textContent()).trim().toLowerCase(), theme);
         await page.goto(docs + '/doc/getting-started?theme=' + theme);
         await inspectPage(page, docsCanonical + 'doc/getting-started', /Getting Started.*XaoDocs/);
-        assert.equal(await page.locator('body').getAttribute('data-theme'), theme);
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
     }
     await page.close();
     console.log(`Passed keyboard journey, titles, canonical URLs and five reading views at ${width}px`);
