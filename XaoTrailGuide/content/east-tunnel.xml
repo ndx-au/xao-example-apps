@@ -1,0 +1,4 @@
+<fragment><trail:stop xmlns:trail="urn:xao:trail" id="east-tunnel" title="East Tunnel">
+  <trail:note>The cuttings narrow as the old rail bed bends into the hill. Take out your headlamp before the first bend.</trail:note>
+  <trail:gear id="lamp" label="Headlamp" stop="east-tunnel"/>
+</trail:stop></fragment>

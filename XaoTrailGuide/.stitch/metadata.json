@@ -1,0 +1,10 @@
+{
+  "projectId": "13123479897625051970",
+  "screenId": "ed6436d1b36e4cf6ad8e9062e625fbea",
+  "designSystem": "assets/c5d3f404640845b88cbbc38e0db4e71c",
+  "documentSource": "generate_screen_from_text outputComponents.designSystem.designSystem.theme.designMd",
+  "document": "../DESIGN.md",
+  "html": "trail.html",
+  "screenshot": "trail.png",
+  "implementation": "Three stop illustrations use the corresponding Stitch screen assets. Map, elevations and mileage from the design fixture are omitted because the example route has no geographical survey."
+}

@@ -1,0 +1,5 @@
+<fragment><trail:stop xmlns:trail="urn:xao:trail" xmlns:archive="urn:xao:archive" id="quarry-bench" title="Quarry Bench">
+  <trail:note>Out of the cuttings, the track rises to a sunny ledge. Pause at the bench for water.</trail:note>
+  <trail:gear id="water" label="Water bottle" stop="quarry-bench"/>
+  <archive:gear id="rail-cart" label="Rail cart" stop="quarry-bench"/>
+</trail:stop></fragment>
