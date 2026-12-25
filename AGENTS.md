@@ -79,10 +79,10 @@ This public repository is a showcase and recipe book of reference applications b
    - Keep all navigation and theme switching 100% functional without JavaScript.
 4. **Preserve XML namespaces when aggregating Markdown:**
    - When grafting `phc_markdown_to_dom()` output into a larger `Xao\DomDoc`, always use `$doc->ndImportNode($mdDoc->getRoot(), true, $target)` so `xmlns="http://commonmark.org/xml/1.0"` is retained for namespaced XSLT templates (`xmlns:cm="http://commonmark.org/xml/1.0"`).
-5. **Worker-mode & isolate-mode safety (`phc serve`):**
+5. **Worker & preload safety (`phc serve`):**
    - Request handlers and application services must hold zero mutable static or global per-request state.
-   - Worker bootstrap files (`[worker] bootstrap = "src/autoload.php"`) must register **named global autoload functions** guarded by `function_exists()` and a sentinel constant, with **zero top-level variables or `require_once` calls outside functions**.
-   - Anchor filesystem paths to `dirname(__DIR__)` rather than `getcwd()` (which can differ between `phc run`, `isolate`, and `worker` modes).
+   - Preloaded autoload files (`[code] preload = ["src/autoload.php"]`) must register **named global autoload functions** guarded by `function_exists()` and a sentinel constant, with **zero top-level variables or `require_once` calls outside functions**.
+   - Anchor filesystem paths to `dirname(__DIR__)` rather than `getcwd()` (which can differ between `phc run` and `phc serve` workers).
 
 ### PHC `xee-xslt` & CommonMark Authoring Rules
 
@@ -112,5 +112,5 @@ This public repository is a showcase and recipe book of reference applications b
 - Every example application directory must include:
   - `README.md` and `phc.toml`
   - `tests/*_test.php` covering happy paths, structural DOM assertions, and known-bad security controls (traversal, invalid slugs, XSS stripping)
-  - `scripts/smoke-serve.sh` running `phc check` (staging app files alongside `Xao/src`), `phc run` unit tests, and live `phc serve` smoke tests in **both** `isolate` and `worker` modes (including cross-request state isolation checks)
+  - `scripts/smoke-serve.sh` running `phc check` (staging app files alongside `Xao/src`), `phc check --config phc.toml`, `phc run` unit tests, and live `phc serve` smoke tests in **both** `checked` and `immutable` preloaded modes (including cross-request state isolation checks)
 - **Public repo hygiene:** This repository is public. Never commit host-local configs, private hostnames, Tailscale/LAN IPs, tokens, or machine-specific paths.

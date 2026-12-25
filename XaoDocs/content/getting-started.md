@@ -25,7 +25,7 @@ Both checks should return `bool(true)`.
 
 ## Autoloading Xao
 
-Include `src/autoload.php` once at the top of your entrypoint (or register it in `phc.toml` under `[worker] bootstrap`):
+Include `src/autoload.php` once at the top of your entrypoint (and register it in `phc.toml` under `[code] preload`):
 
 ```php
 <?php
@@ -53,43 +53,47 @@ echo $transformer->transform($doc, 'catalog.xsl');
 
 ## Running Under `phc serve`
 
-Place a `phc.toml` file at your project root:
+Place a `phc.toml` file (PHC 1.0 schema) at your project root:
 
 ```toml
-[server]
+[http]
 listen = "127.0.0.1:8080"
 document_root = "public"
 front_controller = "index.php"
-mode = "isolate"
+
+[runtime]
+backend = "threads"
 workers = 2
 queue = 16
+
+[code]
+validation = "checked"
+preload = ["src/autoload.php"]
 
 [sandbox]
 allowed_roots = ["public", "src", "stylesheets", "data"]
 allow_network = false
 allow_file_databases = true
 
-[worker]
-bootstrap = "src/autoload.php"
-
-[ini]
+[php.ini]
 display_errors = "0"
 ```
 
-Start the server in either isolate mode or persistent worker mode:
+Validate the configuration and start the server:
 
 ```bash
+phc check --config phc.toml
 phc serve phc.toml
 ```
 
-Notice `allow_network = false` works out of the box because `PhcNativeXsltDriver` runs XSLT 3.0 completely in-process with no external sidecar.
+Use `validation = "immutable"` in `[code]` for read-only production deployments where preloaded code does not change without a restart. Notice `allow_network = false` works out of the box because `PhcNativeXsltDriver` runs XSLT 3.0 completely in-process with no external sidecar.
 
 ## Running Xao's Own Test & Parity Suites
 
 From the `Xao` repository root:
 
 ```bash
-./scripts/test.sh        # phc check + 12 PHP 8.4 vs PHC parity unit tests
-./scripts/smoke-serve.sh # live phc serve HTTP smoke checks (isolate + worker)
+./scripts/test.sh        # phc check + 14 PHP 8.4 vs PHC parity unit tests
+./scripts/smoke-serve.sh # phc check --config + live phc serve smoke checks (checked + immutable preload)
 bash scripts/ci.sh       # php -l + unit tests + Markdown relative-link check
 ```

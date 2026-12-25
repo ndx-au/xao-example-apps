@@ -56,6 +56,28 @@ CommonMark + GFM emits clean, predictable XML elements:
 - Inline: `cm:text`, `cm:emph`, `cm:strong`, `cm:code`, `cm:strikethrough`, `cm:link[@destination, @title]`, `cm:image[@destination, @title]`, `cm:softbreak`, `cm:linebreak`
 - Tables: `cm:table`, `cm:table_header`, `cm:table_row`, `cm:table_cell`
 
-## Roadmap (`P06`)
+## Xao Core Helpers (`Xao\MarkdownToXml` & `DomDoc`)
 
-Phase `P06` in Xao's roadmap builds first-class `Xao\MarkdownToXml` and `DomDoc::ndConsumeMarkdown()` / `ndConsumeMarkdownFile()` helpers on top of this PHC primitive and integrates Markdown articles directly into the built-in catalog reference app alongside SQLite `DbToXml`.
+Xao wraps PHC's `markdown-xml` primitives with safe defaults (`unsafe_html = false`, `gfm = true`), option validation, and `realpath()` base-directory containment:
+
+```php
+use Xao\DomDoc;
+use Xao\MarkdownToXml;
+
+$page = new DomDoc('page');
+$article = $page->ndAppendToRoot('article', null, ['slug' => 'guide']);
+
+// Convert an in-memory Markdown string and import <document xmlns="http://commonmark.org/xml/1.0">
+$page->ndConsumeMarkdown("# Hello **Xao**\n", $article);
+
+// Or safely load a Markdown file confined to $articlesDir
+$page->ndConsumeMarkdownFile($articlesDir . '/guide.md', $article, $articlesDir, [
+    'gfm' => true,
+    'front_matter_delimiter' => '---',
+]);
+
+// Direct CommonMark XML 1.0 string or DOMDocument conversion
+$xml = MarkdownToXml::toXml("# Hello **Xao**\n");
+```
+
+When `front_matter_delimiter` is set (for example `'---'`), `comrak` emits a `<cm:frontmatter>` element in the CommonMark XML tree so metadata stays inspectable in XML and can be suppressed in HTML stylesheets with `<xsl:template match="cm:frontmatter"/>`.

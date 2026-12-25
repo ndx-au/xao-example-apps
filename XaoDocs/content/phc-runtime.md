@@ -1,6 +1,6 @@
 ---
 title: "PHC Runtime & Compatibility"
-description: "Running Xao on PHC in isolate and worker modes, sandbox defaults, worker-safe autoloading, and P00–P05 compatibility findings."
+description: "Running Xao on PHC with the 1.0 phc.toml schema, checked and immutable preloaded code modes, sandbox defaults, worker-safe autoloading, and compatibility findings."
 section: "Operations & Runtime"
 order: 9
 audience: "Operators and PHC contributors"
@@ -10,7 +10,7 @@ tags: [phc, worker-mode, sandbox, compatibility]
 
 # PHC Runtime & Compatibility
 
-Xao is verified continuously against PHC (`phc check`, `phc run`, and `phc serve` in both `isolate` and `worker` modes) alongside PHP 8.4 parity checks.
+Xao is verified continuously against PHC (`phc check`, `phc check --config`, `phc run`, and `phc serve` in both `checked` and `immutable` preloaded modes) alongside PHP 8.4 parity checks.
 
 ## Summary of PHC Capabilities & Workarounds
 
@@ -31,7 +31,7 @@ PHC executes request handlers inside a deny-by-default sandbox:
 - **`allow_network = false` by default:** Because `PhcNativeXsltDriver` runs in-process, Xao and XaoDocs need zero network egress. Set `allow_network = true` only when using `SaxonHttpDriver` or fetching remote HTTP APIs.
 - **`allowed_roots`:** Explicitly list every directory accessed by the app (for example `["public", "src", "stylesheets", "data"]`, or `["public", "src", "content", "themes", "../../Xao/src"]` in XaoDocs).
 - **`allow_file_databases`:** Enable only when using file-backed SQLite databases via `PDO`.
-- **Relative paths in PHP:** Always anchor filesystem paths to `dirname(__DIR__)` rather than `getcwd()`, which can differ between CLI (`phc run`), `isolate`, and `worker` modes.
+- **Relative paths in PHP:** Always anchor filesystem paths to `dirname(__DIR__)` rather than `getcwd()`, which can differ between CLI (`phc run`) and `phc serve` workers.
 
 ## `xee-xslt` Authoring Notes
 

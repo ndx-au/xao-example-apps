@@ -59,23 +59,29 @@ cp -r "$ROOT_DIR/public" "$ROOT_DIR/src" "$ROOT_DIR/tests" "$TMP_DIR/check-stage
 echo "==> [2/3] phc run tests/xaodocs_test.php"
 "$PHC" run tests/xaodocs_test.php
 
-echo "==> [3/3] Live phc serve smoke tests (isolate + worker)"
+echo "==> [3/3] Live phc serve smoke tests (checked + immutable preload)"
+"$PHC" check --config "$ROOT_DIR/phc.toml" >/dev/null
 run_mode_suite() {
     local mode="$1"
-    echo "  -> Testing phc serve in mode=${mode}"
+    echo "  -> Testing phc serve in validation=${mode}"
 
     TMP_TOML="$ROOT_DIR/.phc.smoke.${mode}.$$.toml"
     local worker_count=2
-    if [[ "$mode" == "worker" ]]; then
+    local preload_line='preload = []'
+    if [[ "$mode" == "immutable" ]]; then
         worker_count=1
+        preload_line='preload = ["src/autoload.php"]'
     fi
 
     local cache_dir="$TMP_DIR/cache-$mode"
     mkdir "$cache_dir"
     sed -e "s|\"var/cache\"|\"$cache_dir\"|" -e "s/127\.0\.0\.1:8080/127.0.0.1:${HTTP_PORT}/" \
-        -e "s/mode = \"isolate\"/mode = \"${mode}\"/" \
+        -e "s/validation = \"checked\"/validation = \"${mode}\"/" \
+        -e "s|^preload = .*|${preload_line}|" \
         -e "s/workers = [0-9]\+/workers = ${worker_count}/" \
         "$ROOT_DIR/phc.toml" > "$TMP_TOML"
+
+    "$PHC" check --config "$TMP_TOML" >/dev/null
 
     XAODOCS_CACHE_DIR="$cache_dir" XAODOCS_CACHE_TTL=60 "$PHC" serve "$TMP_TOML" >"$TMP_DIR/phc-${mode}.log" 2>&1 &
     PHC_PID=$!
@@ -196,7 +202,7 @@ run_mode_suite() {
     TMP_TOML=""
 }
 
-run_mode_suite isolate
-run_mode_suite worker
+run_mode_suite checked
+run_mode_suite immutable
 
-echo "ALL PASS: XaoDocs smoke-serve.sh (isolate + worker)"
+echo "ALL PASS: XaoDocs smoke-serve.sh (checked + immutable preload)"
