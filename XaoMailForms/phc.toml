@@ -1,18 +1,21 @@
-[server]
+[http]
 listen = "127.0.0.1:8083"
 document_root = "public"
 front_controller = "index.php"
-mode = "isolate"
+
+[runtime]
+backend = "threads"
 workers = 2
 queue = 16
+
+[code]
+validation = "checked"
+preload = ["src/autoload.php"]
 
 [sandbox]
 allowed_roots = ["public", "src", "data", "themes", "../../Xao/src"]
 allow_network = false
 allow_file_databases = true
 
-[worker]
-bootstrap = "src/autoload.php"
-
-[ini]
+[php.ini]
 display_errors = "0"

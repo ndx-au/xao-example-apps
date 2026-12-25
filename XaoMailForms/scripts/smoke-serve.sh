@@ -18,9 +18,17 @@ mkdir -p "$tmp/stage/Xao" "$tmp/stage/app"
 cp -r "$xao/src" "$tmp/stage/Xao/"
 cp -r public src tests "$tmp/stage/app/"
 "$phc" check "$tmp/stage"
+"$phc" check --config phc.toml >/dev/null
 "$phc" run tests/mail_form_test.php
-for mode in isolate worker; do
-  sed -e "s/:8083/:$port/" -e "s/mode = \"isolate\"/mode = \"$mode\"/" -e 's/workers = 2/workers = 1/' phc.toml > "$config"
+for mode in checked immutable; do
+  preload_line='preload = []'
+  workers=2
+  if [[ "$mode" == "immutable" ]]; then
+    preload_line='preload = ["src/autoload.php"]'
+    workers=1
+  fi
+  sed -e "s/:8083/:$port/" -e "s/validation = \"checked\"/validation = \"$mode\"/" -e "s|^preload = .*|$preload_line|" -e "s/workers = 2/workers = $workers/" phc.toml > "$config"
+  "$phc" check --config "$config" >/dev/null
   "$phc" serve "$config" > "$tmp/$mode.log" 2>&1 &
   pid=$!
   for _ in {1..80}; do

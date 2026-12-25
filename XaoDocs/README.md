@@ -17,12 +17,13 @@ XaoDocs demonstrates two core ideas together:
 ## Running Locally
 
 ```bash
-# Default isolate mode on 127.0.0.1:8080
+# Validate config schema and serve on 127.0.0.1:8080
+../../PHC/target/release/phc check --config phc.toml
 ../../PHC/target/release/phc serve phc.toml
 
-# Or test worker mode directly
-sed 's/mode = "isolate"/mode = "worker"/' phc.toml > .phc.worker.toml
-../../PHC/target/release/phc serve .phc.worker.toml
+# Or test immutable preloaded mode directly
+sed 's/validation = "checked"/validation = "immutable"/' phc.toml > .phc.immutable.toml
+../../PHC/target/release/phc serve .phc.immutable.toml
 ```
 
 If `Xao` is checked out somewhere other than `../../Xao`, set `XAO_ROOT=/path/to/Xao` and include it in `phc.toml` `sandbox.allowed_roots`.
@@ -33,7 +34,7 @@ If `Xao` is checked out somewhere other than `../../Xao`, set `XAO_ROOT=/path/to
 ./scripts/smoke-serve.sh
 ```
 
-This runs `phc check .`, `phc run tests/xaodocs_test.php`, and live HTTP smoke checks against `phc serve` in both `isolate` and `worker` modes across all 5 themes, `/xml/index`, static assets, security controls, and worker isolation.
+This runs `phc check`, `phc check --config phc.toml`, `phc run tests/xaodocs_test.php`, and live HTTP smoke checks against `phc serve` in both `checked` and `immutable` preloaded modes across all 5 themes, `/xml/index`, static assets, security controls, and worker isolation.
 
 ## Page cache
 

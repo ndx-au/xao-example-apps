@@ -1,10 +1,16 @@
-[server]
+[http]
 listen = "127.0.0.1:8081"
 document_root = "public"
 front_controller = "index.php"
-mode = "isolate"
+
+[runtime]
+backend = "threads"
 workers = 2
 queue = 16
+
+[code]
+validation = "checked"
+preload = ["src/autoload.php"]
 
 [sandbox]
 allowed_roots = ["public", "src", "content", "themes", "var/cache", "../../Xao/src"]
@@ -12,8 +18,5 @@ env_allowlist = ["XAO_CACHE_DIR", "XAO_CACHE_TTL", "XAO_DOCS_URL", "XAO_ROOT"]
 allow_network = false
 allow_file_databases = false
 
-[worker]
-bootstrap = "src/autoload.php"
-
-[ini]
+[php.ini]
 display_errors = "0"

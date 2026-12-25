@@ -25,7 +25,7 @@ Xao is built around a single unifying architectural thesis: **every request cons
 1. **One data boundary, many outputs:** Because PHP produces a clean XML tree rather than concatenating HTML strings, the exact same `DomDoc` can render HTML5, Atom/RSS, SVG, print-ready specs, or raw XML without changing PHP controllers.
 2. **True separation of concerns:** PHP handles authentication, database queries, slug validation, Markdown parsing, and error normalization. XSLT 3.0 handles layout, grouping, navigation highlights, and accessibility landmarks.
 3. **Inspectable page state:** During development or via dedicated endpoints like `/xml/{slug}` in XaoDocs, the entire request model is inspectable as a single XML artifact.
-4. **Stateless worker safety:** `AppDoc` and `DocsApp` hold zero mutable per-request static state, allowing `phc serve` `mode = "worker"` to reuse booted PHP workers across thousands of requests with zero state leakage.
+4. **Stateless worker safety:** `AppDoc` and `DocsApp` hold zero mutable per-request static state, allowing `phc serve` worker threads and `[code] preload` immutable generations to serve thousands of requests with zero state leakage.
 
 ## Core Building Blocks
 

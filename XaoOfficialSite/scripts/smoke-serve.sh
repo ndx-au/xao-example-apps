@@ -17,11 +17,19 @@ mkdir -p "$stage/Xao" "$stage/app"
 cp -R "$xao/src" "$stage/Xao/"
 cp -R src public tests "$stage/app/"
 "$phc" check "$stage"
+"$phc" check --config phc.toml >/dev/null
 "$phc" run tests/home_test.php
-for mode in isolate worker; do
+for mode in checked immutable; do
     cache="$stage/cache-$mode"
     mkdir "$cache"
-    sed -e "s|\"var/cache\"|\"$cache\"|" -e "s/:8081/:$port/" -e "s/mode = \"isolate\"/mode = \"$mode\"/" -e 's/workers = 2/workers = 1/' phc.toml > "$config"
+    preload_line='preload = []'
+    workers=2
+    if [[ "$mode" == "immutable" ]]; then
+        preload_line='preload = ["src/autoload.php"]'
+        workers=1
+    fi
+    sed -e "s|\"var/cache\"|\"$cache\"|" -e "s/:8081/:$port/" -e "s/validation = \"checked\"/validation = \"$mode\"/" -e "s|^preload = .*|$preload_line|" -e "s/workers = 2/workers = $workers/" phc.toml > "$config"
+    "$phc" check --config "$config" >/dev/null
     XAO_CACHE_DIR="$cache" XAO_CACHE_TTL=60 "$phc" serve "$config" > "$stage/serve.log" 2>&1 &
     server=$!
     for _ in {1..60}; do
